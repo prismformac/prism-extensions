@@ -1,19 +1,87 @@
 import Darwin
 import Foundation
 
-/// Outcome of a bounded subprocess call — stdout is all the discovery needs.
+/// Outcome of a bounded subprocess call.
 struct AntigravityProcessResult: Sendable {
     var exitCode: Int32
     var stdout: String
+    var stderr: String = ""
 
     var succeeded: Bool { exitCode == 0 }
 }
 
-/// The seam `AntigravityLanguageServerDiscovery` shells out through; tests
-/// substitute canned `ps`/`lsof` output so no test spawns a real process.
+/// The seam `AntigravityLanguageServerDiscovery` and `AntigravityAgentUsageProvider`
+/// shell out through; tests substitute canned `ps`/`lsof`/`agy` output so no
+/// test spawns a real process.
 protocol AntigravityProcessRunning: Sendable {
     func run(executable: String, arguments: [String], timeout: TimeInterval) throws
         -> AntigravityProcessResult
+
+    func runAsync(executable: String, arguments: [String], timeout: TimeInterval) async throws
+        -> AntigravityProcessResult
+}
+
+extension AntigravityProcessRunning {
+    /// Default async bridge for test doubles that only implement synchronous `run`.
+    /// Returns `CancellationError` immediately on cancellation even if the stub
+    /// blocks.
+    func runAsync(executable: String, arguments: [String], timeout: TimeInterval) async throws
+        -> AntigravityProcessResult
+    {
+        try Task.checkCancellation()
+        let completion = AsyncRunCompletion()
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                guard completion.install(continuation) else { return }
+                Task.detached(priority: .utility) {
+                    do {
+                        let result = try run(
+                            executable: executable, arguments: arguments, timeout: timeout)
+                        completion.finish(.success(result))
+                    } catch {
+                        completion.finish(.failure(error))
+                    }
+                }
+            }
+        } onCancel: {
+            completion.cancel()
+        }
+    }
+}
+
+private final class AsyncRunCompletion: @unchecked Sendable {
+    private let lock = NSLock()
+    private var continuation: CheckedContinuation<AntigravityProcessResult, Error>?
+    private var cancelled = false
+
+    func install(_ continuation: CheckedContinuation<AntigravityProcessResult, Error>) -> Bool {
+        let shouldRun = lock.withLock {
+            guard !cancelled else { return false }
+            self.continuation = continuation
+            return true
+        }
+        if !shouldRun { continuation.resume(throwing: CancellationError()) }
+        return shouldRun
+    }
+
+    func finish(_ result: Result<AntigravityProcessResult, Error>) {
+        let pending = lock.withLock {
+            let pending = continuation
+            continuation = nil
+            return pending
+        }
+        pending?.resume(with: result)
+    }
+
+    func cancel() {
+        let pending = lock.withLock {
+            cancelled = true
+            let pending = continuation
+            continuation = nil
+            return pending
+        }
+        pending?.resume(throwing: CancellationError())
+    }
 }
 
 struct SystemAntigravityProcessRunner: AntigravityProcessRunning {
@@ -29,26 +97,34 @@ struct SystemAntigravityProcessRunner: AntigravityProcessRunning {
         process.arguments = arguments
 
         let stdoutPipe = Pipe()
+        let stderrPipe = Pipe()
         process.standardOutput = stdoutPipe
-        process.standardError = Pipe()
-
-        // Drain stdout on a background queue BEFORE the child runs: `ps -ax`
-        // alone exceeds the ~64KB pipe buffer, and a child blocked on write
-        // would never exit to trip the timeout below.
-        let drained = DispatchGroup()
-        let output = OutputBox()
-        drained.enter()
-        let readHandle = stdoutPipe.fileHandleForReading
-        DispatchQueue.global(qos: .utility).async {
-            output.set(readHandle.readDataToEndOfFile())
-            drained.leave()
-        }
+        process.standardError = stderrPipe
 
         let exited = DispatchGroup()
         exited.enter()
         process.terminationHandler = { _ in exited.leave() }
 
         try process.run()
+
+        // Drain stdout and stderr concurrently right after launch: `ps -ax` or
+        // verbose CLI output can exceed the ~64 KB pipe buffer and deadlock if
+        // either pipe is left unread.
+        let drained = DispatchGroup()
+        let stdoutBox = OutputBox()
+        let stderrBox = OutputBox()
+        let stdoutHandle = stdoutPipe.fileHandleForReading
+        let stderrHandle = stderrPipe.fileHandleForReading
+        drained.enter()
+        DispatchQueue.global(qos: .utility).async {
+            stdoutBox.set(stdoutHandle.readDataToEndOfFile())
+            drained.leave()
+        }
+        drained.enter()
+        DispatchQueue.global(qos: .utility).async {
+            stderrBox.set(stderrHandle.readDataToEndOfFile())
+            drained.leave()
+        }
 
         if exited.wait(timeout: .now() + timeout) == .timedOut {
             process.terminate()
@@ -64,7 +140,21 @@ struct SystemAntigravityProcessRunner: AntigravityProcessRunning {
         drained.wait()
         return AntigravityProcessResult(
             exitCode: process.terminationStatus,
-            stdout: String(data: output.data, encoding: .utf8) ?? "")
+            stdout: String(data: stdoutBox.data, encoding: .utf8) ?? "",
+            stderr: String(data: stderrBox.data, encoding: .utf8) ?? "")
+    }
+
+    func runAsync(executable: String, arguments: [String], timeout: TimeInterval) async throws
+        -> AntigravityProcessResult
+    {
+        try Task.checkCancellation()
+        let handle = CancellableProcess(
+            executable: executable, arguments: arguments, timeout: timeout)
+        return try await withTaskCancellationHandler {
+            try await handle.run()
+        } onCancel: {
+            handle.cancel()
+        }
     }
 
     /// Lock-guarded box for the drained pipe data.
@@ -73,6 +163,133 @@ struct SystemAntigravityProcessRunner: AntigravityProcessRunning {
         private var storage = Data()
         var data: Data { lock.lock(); defer { lock.unlock() }; return storage }
         func set(_ data: Data) { lock.lock(); storage = data; lock.unlock() }
+    }
+
+    /// Runs a child process asynchronously and terminates it (SIGTERM, then
+    /// SIGKILL fallback) immediately on Task cancellation or timeout so no
+    /// helper process outlives the request.
+    private final class CancellableProcess: @unchecked Sendable {
+        private let lock = NSLock()
+        private let process = Process()
+        private let stdoutPipe = Pipe()
+        private let stderrPipe = Pipe()
+        private let timeout: TimeInterval
+        private var isCancelled = false
+        private var didTimeOut = false
+        private var isLaunched = false
+        private var timeoutItem: DispatchWorkItem?
+
+        init(executable: String, arguments: [String], timeout: TimeInterval) {
+            self.timeout = timeout
+            process.executableURL = URL(fileURLWithPath: executable)
+            process.arguments = arguments
+            process.standardOutput = stdoutPipe
+            process.standardError = stderrPipe
+        }
+
+        func run() async throws -> AntigravityProcessResult {
+            try await withCheckedThrowingContinuation { continuation in
+                let drained = DispatchGroup()
+                let stdoutBox = OutputBox()
+                let stderrBox = OutputBox()
+                // Enter both pipe drains BEFORE launching so an instant exit
+                // can never trigger `drained.notify` before the readers start.
+                drained.enter()
+                drained.enter()
+
+                let launchError: Error? = lock.withLock {
+                    if isCancelled { return CancellationError() }
+                    process.terminationHandler = { finished in
+                        finished.terminationHandler = nil
+                        self.cancelTimeout()
+                        drained.notify(queue: .global(qos: .utility)) {
+                            let (cancelled, timedOut) = self.lock.withLock {
+                                (self.isCancelled, self.didTimeOut)
+                            }
+                            if cancelled {
+                                continuation.resume(throwing: CancellationError())
+                            } else if timedOut {
+                                continuation.resume(throwing: RunnerError.timedOut)
+                            } else {
+                                continuation.resume(returning: AntigravityProcessResult(
+                                    exitCode: finished.terminationStatus,
+                                    stdout: String(data: stdoutBox.data, encoding: .utf8) ?? "",
+                                    stderr: String(data: stderrBox.data, encoding: .utf8) ?? ""))
+                            }
+                        }
+                    }
+                    do {
+                        try process.run()
+                        isLaunched = true
+                        let timer = DispatchWorkItem { [weak self] in self?.expire() }
+                        timeoutItem = timer
+                        DispatchQueue.global(qos: .utility).asyncAfter(
+                            deadline: .now() + timeout, execute: timer)
+                        return nil
+                    } catch {
+                        process.terminationHandler = nil
+                        return error
+                    }
+                }
+
+                if let launchError {
+                    drained.leave()
+                    drained.leave()
+                    continuation.resume(throwing: launchError)
+                    return
+                }
+
+                let stdoutHandle = stdoutPipe.fileHandleForReading
+                let stderrHandle = stderrPipe.fileHandleForReading
+                DispatchQueue.global(qos: .utility).async {
+                    stdoutBox.set(stdoutHandle.readDataToEndOfFile())
+                    drained.leave()
+                }
+                DispatchQueue.global(qos: .utility).async {
+                    stderrBox.set(stderrHandle.readDataToEndOfFile())
+                    drained.leave()
+                }
+            }
+        }
+
+        func cancel() {
+            let pidToStop: pid_t? = lock.withLock {
+                isCancelled = true
+                timeoutItem?.cancel()
+                timeoutItem = nil
+                guard isLaunched, process.isRunning else { return nil }
+                process.terminate()
+                return process.processIdentifier
+            }
+            scheduleKillFallback(pid: pidToStop)
+        }
+
+        private func expire() {
+            let pidToStop: pid_t? = lock.withLock {
+                didTimeOut = true
+                timeoutItem = nil
+                guard isLaunched, process.isRunning else { return nil }
+                process.terminate()
+                return process.processIdentifier
+            }
+            scheduleKillFallback(pid: pidToStop)
+        }
+
+        private func cancelTimeout() {
+            lock.withLock {
+                timeoutItem?.cancel()
+                timeoutItem = nil
+            }
+        }
+
+        private func scheduleKillFallback(pid: pid_t?) {
+            guard let pid else { return }
+            DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 0.5) { [weak self] in
+                guard let self else { return }
+                let stillRunning = self.lock.withLock { self.isLaunched && self.process.isRunning }
+                if stillRunning { kill(pid, SIGKILL) }
+            }
+        }
     }
 }
 

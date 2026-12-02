@@ -107,6 +107,38 @@ enum AntigravityUsageMapper {
         }
     }
 
+    /// `agy -p /usage --output-format json` → up to four pool meters. Returns
+    /// `nil` when the payload is not a successful `usage` command response,
+    /// and ignores epoch-0 (`1970-01-01T00:00:00Z`) placeholder reset times.
+    static func cliUsageMetrics(_ data: Data) -> [AgentUsageMetric]? {
+        guard let root = AgentUsageParse.jsonObject(data) else { return nil }
+        if let status = AgentUsageParse.string(root["status"]), status != "SUCCESS" {
+            return nil
+        }
+        guard let command = root["command"] as? [String: Any],
+              let commandData = command["data"] as? [String: Any],
+              let groups = commandData["groups"] as? [[String: Any]]
+        else { return nil }
+
+        var pooled: [String: (fraction: Double, resetTime: Date?)] = [:]
+        for bucket in groups.flatMap({ ($0["buckets"] as? [[String: Any]]) ?? [] }) {
+            guard let id = AgentUsageParse.string(bucket["id"]),
+                  summaryBuckets.contains(where: { $0.bucketID == id }),
+                  pooled[id] == nil
+            else { continue }
+            guard let fraction = AgentUsageParse.number(bucket["remaining_fraction"]), fraction.isFinite
+            else { continue }
+            let rawReset = AgentUsageISO8601.date(fromAny: bucket["reset_time"])
+            let resetTime = rawReset.flatMap { $0.timeIntervalSince1970 > 0 ? $0 : nil }
+            pooled[id] = (fraction, resetTime)
+        }
+
+        return summaryBuckets.compactMap { spec in
+            guard let entry = pooled[spec.bucketID] else { return nil }
+            return metric(pool: spec.pool, fraction: entry.fraction, resetTime: entry.resetTime)
+        }
+    }
+
     // MARK: - Language-server endpoints
 
     /// LS `GetUserStatus` → plan name + account email + model quotas. Nil when
@@ -129,62 +161,9 @@ enum AntigravityUsageMapper {
             configs.compactMap(quota(fromLS:)))
     }
 
-    // MARK: - Cloud Code endpoints (the `agy` credential's own API)
-
-    /// `loadCodeAssist` → plan name: the paid tier wins over the current tier,
-    /// matching how the CLI itself labels the account.
-    static func cloudPlan(_ data: Data) -> String? {
-        guard let root = AgentUsageParse.jsonObject(data) else { return nil }
-        let paid = AgentUsageParse.string((root["paidTier"] as? [String: Any])?["name"])
-        let current = AgentUsageParse.string((root["currentTier"] as? [String: Any])?["name"])
-        return formatPlan(paid ?? current)
-    }
-
-    /// `userinfo` → the signed-in account's email.
-    static func userInfoEmail(_ data: Data) -> String? {
-        AgentUsageParse.string(AgentUsageParse.jsonObject(data)?["email"])
-    }
-
-    /// Cloud Code `fetchAvailableModels` → per-model quotas that carry an
-    /// explicit finite `remainingFraction`. Internal autocomplete models
-    /// (`tab_*`) and unnamed non-chat models are ignored so they never pollute
-    /// either pool.
-    static func availableModels(_ data: Data) -> [AntigravityModelQuota]? {
-        guard let root = AgentUsageParse.jsonObject(data),
-              let models = root["models"] as? [String: Any]
-        else { return nil }
-        var quotas: [AntigravityModelQuota] = []
-        for modelID in models.keys.sorted() {
-            let lowerID = modelID.lowercased()
-            if lowerID.hasPrefix("tab_") || modelBlacklist.contains(modelID) { continue }
-            guard let model = models[modelID] as? [String: Any],
-                  let quota = model["quotaInfo"] as? [String: Any],
-                  let fraction = AgentUsageParse.number(quota["remainingFraction"]),
-                  fraction.isFinite
-            else { continue }
-            let displayName = AgentUsageParse.string(model["displayName"])
-            let label: String
-            if let displayName {
-                label = displayName
-            } else if lowerID.contains("gemini") || lowerID.contains("claude") || lowerID.contains("gpt") {
-                label = modelID
-            } else {
-                continue
-            }
-            quotas.append(AntigravityModelQuota(
-                label: label,
-                modelID: modelID,
-                remainingFraction: fraction,
-                resetTime: AgentUsageISO8601.date(fromAny: quota["resetTime"]),
-                hasExplicitFraction: true))
-        }
-        return quotas
-    }
-
     /// Combines authoritative `retrieveUserQuotaSummary` metrics with 5-hour
-    /// pool metrics from `fetchAvailableModels` / `GetUserStatus` when the
-    /// summary omits a pool (e.g. Cloud Code returning only `3p-*` buckets and
-    /// omitting `gemini-5h`), preserving the canonical pool order.
+    /// pool metrics from `GetUserStatus` when the summary omits a pool,
+    /// preserving the canonical pool order.
     static func mergeSummaryMetrics(
         _ summary: [AgentUsageMetric],
         fallback: [AgentUsageMetric]

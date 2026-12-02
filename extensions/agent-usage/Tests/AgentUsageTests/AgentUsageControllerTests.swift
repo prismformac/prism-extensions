@@ -522,9 +522,8 @@ struct AgentUsageProviderCancellationTests {
                 relativePath: "antigravity-placeholder.json", contents: contents)
             var provider = AntigravityAgentUsageProvider()
             provider.installPresence = { true }
+            provider.fileExists = { _ in false }
             provider.usageClient.loopbackClient = client
-            provider.authStore.readKeychainSecret = { _, _ in nil }
-            provider.authStore.keychainItemExists = { _, _ in false }
             provider.discovery = AntigravityLanguageServerDiscovery(
                 processRunner: StubAntigravityRunner(psOutput: " 42 /Users/x/.local/bin/agy\n"))
             return (provider, client, file, contents)
