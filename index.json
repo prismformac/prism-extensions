@@ -377,7 +377,7 @@
         "tasks" : [
 
         ],
-        "version" : "1.3.2",
+        "version" : "1.3.3",
         "widgets" : [
           {
             "id" : "numbers",
@@ -412,12 +412,12 @@
         ]
       },
       "package" : {
-        "sha256" : "bea2b0a50978cfc08dbd32259094233e939d29ebf44c3f544f62124e571d5341",
-        "size" : 2149148,
-        "url" : "https://github.com/natsustan/prism-extensions/releases/download/prism.agent-usage%401.3.2/prism.agent-usage-1.3.2.prismextension"
+        "sha256" : "434419eba7e98b541ac76345171a46784589b6272a171e970c3e1fa4fb54e33b",
+        "size" : 2079146,
+        "url" : "https://github.com/prismformac/prism-extensions/releases/download/prism.agent-usage%401.3.3/prism.agent-usage-1.3.3.prismextension"
       },
-      "publishedAt" : 1795517473,
-      "releaseNotes" : "- Fixed Antigravity quota fetching for current `agy` and Antigravity builds:\n  reads the Google sign-in from the macOS Keychain, refreshes expired sessions\n  automatically, and shows the Gemini quota alongside Claude.",
+      "publishedAt" : 1796192429,
+      "releaseNotes" : "- Fixed a memory spike when refreshing Antigravity quotas by querying `agy -p /usage` directly instead of scanning the `agy` binary and refreshing OAuth credentials from the Keychain.",
       "sourceURL" : "https://github.com/prismformac/prism-extensions/tree/main/extensions/agent-usage"
     },
     {
@@ -3146,7 +3146,7 @@
     }
   ],
   "format" : 1,
-  "generatedAt" : 1795749791,
+  "generatedAt" : 1796192429,
   "revoked" : [
 
   ]
