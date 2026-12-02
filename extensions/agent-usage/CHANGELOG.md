@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.3
+
+- Fixed a memory spike when refreshing Antigravity quotas by querying `agy -p /usage` directly instead of scanning the `agy` binary and refreshing OAuth credentials from the Keychain.
+
 ## 1.3.2
 
 - Fixed Antigravity quota fetching for current `agy` and Antigravity builds:

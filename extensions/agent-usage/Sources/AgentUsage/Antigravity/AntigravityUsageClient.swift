@@ -29,45 +29,6 @@ struct AntigravityUsageClient: Sendable {
 
     /// Loopback-only session that accepts the LS's self-signed certificate.
     var loopbackClient: any AgentUsageHTTPClient = LoopbackAgentUsageHTTPClient()
-    /// General transport for the Cloud Code endpoints the `agy` credential
-    /// answers — ordinary HTTPS, no certificate overrides.
-    var httpClient: any AgentUsageHTTPClient = URLSessionAgentUsageHTTPClient()
-
-    /// The `agy` CLI identifies itself to Cloud Code with this user agent.
-    static let cloudUserAgent = "antigravity/1.11.3 darwin/arm64"
-    static let quotaSummaryURL = URL(
-        string: "https://daily-cloudcode-pa.googleapis.com/v1internal:retrieveUserQuotaSummary")!
-    static let availableModelsURL = URL(
-        string: "https://daily-cloudcode-pa.googleapis.com/v1internal:fetchAvailableModels")!
-    static let loadCodeAssistURL = URL(
-        string: "https://daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist")!
-    static let userInfoURL = URL(
-        string: "https://openidconnect.googleapis.com/v1/userinfo")!
-
-    /// POST an empty JSON body to a Cloud Code endpoint.
-    func cloudPost(_ url: URL, accessToken: String) async throws -> AgentUsageHTTPResponse {
-        try await httpClient.send(AgentUsageHTTPRequest(
-            url: url,
-            method: "POST",
-            headers: [
-                "Authorization": "Bearer \(accessToken)",
-                "Content-Type": "application/json",
-                "User-Agent": Self.cloudUserAgent,
-            ],
-            body: Data("{}".utf8),
-            timeout: 15))
-    }
-
-    /// GET the OpenID userinfo endpoint (the account email).
-    func cloudGet(_ url: URL, accessToken: String) async throws -> AgentUsageHTTPResponse {
-        try await httpClient.send(AgentUsageHTTPRequest(
-            url: url,
-            headers: [
-                "Authorization": "Bearer \(accessToken)",
-                "User-Agent": Self.cloudUserAgent,
-            ],
-            timeout: 15))
-    }
 
     /// Loopback Connect-RPC: POST the RPC body with the process's CSRF token.
     /// `body` defaults to the shared metadata envelope; `GetUnleashData` uses

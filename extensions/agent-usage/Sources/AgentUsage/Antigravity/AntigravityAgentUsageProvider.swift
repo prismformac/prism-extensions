@@ -9,12 +9,9 @@ import Foundation
 /// 1. Antigravity language server (running desktop app / IDE extension).
 /// 2. `agy` language server (running CLI: the bare `agy` binary or the
 ///    `language_server` it installs under `antigravity-cli`).
-/// 3. Antigravity's saved Google OAuth credential (Keychain item `gemini` /
-///    `antigravity`, or legacy `~/.gemini/antigravity-cli/antigravity-oauth-token`),
-///    exchanged for the Cloud Code quota endpoints it calls itself. `agy` builds
-///    that gate the loopback API behind a runtime-generated CSRF token make the
-///    local path unusable from outside the process, so this fallback is what
-///    keeps usage visible then.
+/// 3. `agy -p /usage --output-format json`: when no local language server
+///    answers (desktop app closed, or `agy` gated behind a runtime CSRF token),
+///    the `agy` CLI handles its own credentials and queries Cloud Code directly.
 ///
 /// On the language-server sources `RetrieveUserQuotaSummary` is tried first —
 /// the only endpoint reporting the merged pools and the weekly windows;
@@ -27,19 +24,29 @@ struct AntigravityAgentUsageProvider: AgentUsageProvider {
 
     var usageClient = AntigravityUsageClient()
     var discovery = AntigravityLanguageServerDiscovery()
-    var authStore = AntigravityAuthStore()
+    var cliExecutables: [String] = AntigravityAgentUsageProvider.defaultCLIExecutables()
+    var fileExists: @Sendable (String) -> Bool = { FileManager.default.fileExists(atPath: $0) }
     /// Install detection seam — tests substitute it so the suite never depends
     /// on what the host actually has installed.
     var installPresence: @Sendable () -> Bool = { AntigravityPresence.isInstalled() }
 
-    /// A matching install, Keychain item (attribute-only probe, never prompts),
-    /// or legacy credential file — no subprocess, no network.
+    static func defaultCLIExecutables(
+        home: URL = FileManager.default.homeDirectoryForCurrentUser
+    ) -> [String] {
+        [
+            home.appendingPathComponent(".local/bin/agy").path,
+            "/opt/homebrew/bin/agy",
+            "/usr/local/bin/agy",
+        ]
+    }
+
+    /// A matching install (`~/.antigravity`, `agy`, `Antigravity.app`, …) — no
+    /// subprocess, no Keychain.
     func hasLocalCredentials() -> Bool {
-        installPresence() || authStore.hasCredentials()
+        installPresence()
     }
 
     func fetchUsage() async -> Result<AgentUsageReport, AgentUsageFailure> {
-        let optionalDeadline = AgentUsageTiming.current.enrichmentDeadline
         let outcome = await probe()
         guard !Task.isCancelled else { return .failure(.network(localized("Cancelled."))) }
         switch outcome {
@@ -57,99 +64,66 @@ struct AntigravityAgentUsageProvider: AgentUsageProvider {
             break
         }
         // The local API produced nothing — an unsigned-in or CSRF-gated `agy`
-        // is indistinguishable from a dead port, so the saved Keychain / file
-        // credential is the fallback that still reaches the same quota service.
-        switch await authStore.accessToken() {
-        case .token(let accessToken, let accountEmail):
-            return await cloudUsage(
-                accessToken: accessToken,
-                accountEmail: accountEmail,
-                optionalDeadline: optionalDeadline)
-        case .failed(let failure):
-            return .failure(failure)
-        case .absent:
-            return lsFailure(outcome)
+        // is indistinguishable from a dead port, so `agy -p /usage` is the
+        // fallback that still reaches the same quota service without scanning
+        // binaries or touching Keychain directly.
+        if let agyPath = cliExecutables.first(where: fileExists) {
+            return await cliUsage(executable: agyPath)
         }
+        return lsFailure(outcome)
     }
 
-    // MARK: - Cloud Code fallback
+    // MARK: - CLI fallback
 
-    /// The saved OAuth token's own quota service: `retrieveUserQuotaSummary`
-    /// is required (it carries the merged pool meters), while
-    /// `fetchAvailableModels` (only when `gemini-5h` is absent from the
-    /// summary), `loadCodeAssist`, and `userinfo` enrich the report within the
-    /// optional budget without failing it.
-    private func cloudUsage(
-        accessToken: String,
-        accountEmail: String?,
-        optionalDeadline: ContinuousClock.Instant
-    ) async -> Result<AgentUsageReport, AgentUsageFailure> {
-        let quota: AgentUsageHTTPResponse
+    private func cliUsage(executable: String) async -> Result<AgentUsageReport, AgentUsageFailure> {
+        let runner = discovery.processRunner
+        let timeout = max(Double(AgentUsageTiming.current.refreshDeadlineSeconds - 1), 1)
+        let output: AntigravityProcessResult
         do {
-            quota = try await usageClient.cloudPost(
-                AntigravityUsageClient.quotaSummaryURL, accessToken: accessToken)
+            output = try await runner.runAsync(
+                executable: executable,
+                arguments: ["-p", "/usage", "--output-format", "json", "--print-timeout", "\(Int(timeout))s"],
+                timeout: timeout)
+        } catch is CancellationError {
+            return .failure(.network(localized("Cancelled.")))
         } catch {
             return .failure(.network(
                 localized("Couldn't reach Antigravity's quota service. Check your connection.")))
         }
-        if quota.statusCode == 401 || quota.statusCode == 403 {
-            return .failure(.authExpired(
-                localized("Antigravity rejected the saved `agy` sign-in. Run `agy` to sign in again.")))
+        guard !Task.isCancelled else {
+            return .failure(.network(localized("Cancelled.")))
         }
-        guard quota.isSuccess else {
-            return .failure(.network(localized("Antigravity Cloud Code API error: HTTP \(quota.statusCode).")))
+        let combinedOutput = output.stdout + "\n" + output.stderr
+        guard output.succeeded else {
+            if Self.looksLikeAuthFailure(combinedOutput) {
+                return .failure(.authExpired(
+                    localized("Antigravity rejected the saved `agy` sign-in. Run `agy` to sign in again.")))
+            }
+            return .failure(.network(
+                localized("Couldn't reach Antigravity's quota service. Check your connection.")))
         }
-        guard var metrics = AntigravityUsageMapper.quotaSummaryMetrics(quota.body) else {
+        guard let metrics = AntigravityUsageMapper.cliUsageMetrics(Data(output.stdout.utf8)) else {
+            if Self.looksLikeAuthFailure(combinedOutput) {
+                return .failure(.authExpired(
+                    localized("Antigravity rejected the saved `agy` sign-in. Run `agy` to sign in again.")))
+            }
             return .failure(.invalidResponse(
                 localized("Antigravity's quota service answered with data Prism couldn't read.")))
-        }
-        guard !Task.isCancelled else { return .failure(.network(localized("Cancelled."))) }
-        // Current Cloud Code tiers can omit the `gemini-5h` bucket from the
-        // summary while still reporting the Gemini pool on
-        // `fetchAvailableModels`; supplement only when the Gemini pool is
-        // absent so complete summaries pay no extra round-trip.
-        if !metrics.contains(where: { $0.id == AntigravityUsageMapper.Pool.session.id }),
-           let modelsBody = await optionalCloudPost(
-               AntigravityUsageClient.availableModelsURL,
-               accessToken: accessToken, before: optionalDeadline),
-           let models = AntigravityUsageMapper.availableModels(modelsBody)
-        {
-            metrics = AntigravityUsageMapper.mergeSummaryMetrics(
-                metrics, fallback: AntigravityUsageMapper.pooledMetrics(models))
-        }
-        guard !Task.isCancelled else { return .failure(.network(localized("Cancelled."))) }
-        let planBody = await optionalCloudPost(
-            AntigravityUsageClient.loadCodeAssistURL,
-            accessToken: accessToken, before: optionalDeadline)
-        let email: String?
-        if let accountEmail {
-            email = accountEmail
-        } else {
-            let infoBody = await AgentUsageRequestBudget.optionalData(before: optionalDeadline) {
-                let response = try await usageClient.cloudGet(
-                    AntigravityUsageClient.userInfoURL, accessToken: accessToken)
-                guard response.isSuccess else { throw AgentUsageClientError.http(response.statusCode) }
-                return response.body
-            }
-            email = infoBody.flatMap(AntigravityUsageMapper.userInfoEmail)
         }
         return .success(AgentUsageReport(
             providerID: id,
             providerName: displayName,
-            plan: planBody.flatMap(AntigravityUsageMapper.cloudPlan),
-            accountLabel: email,
+            plan: nil,
+            accountLabel: nil,
             metrics: metrics,
             fetchedAt: Date()))
     }
 
-    private func optionalCloudPost(
-        _ url: URL, accessToken: String, before deadline: ContinuousClock.Instant
-    ) async -> Data? {
-        await AgentUsageRequestBudget.optionalData(before: deadline) {
-            let response = try await usageClient.cloudPost(url, accessToken: accessToken)
-            guard response.isSuccess else { throw AgentUsageClientError.http(response.statusCode) }
-            return response.body
-        }
+    private static func looksLikeAuthFailure(_ text: String) -> Bool {
+        let lower = text.lowercased()
+        return lower.contains("sign in") || lower.contains("login")
+            || lower.contains("unauthorized") || lower.contains("unauthenticated")
+            || lower.contains("401") || lower.contains("403")
     }
 
     /// The failure a language-server-only provider would have reported — kept
