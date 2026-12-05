@@ -47,12 +47,20 @@ final class AgentUsageController {
     /// Production wiring: the providers that ship today — the established three
     /// first, then the rest alphabetically by display name. Z.ai reads the same
     /// secret store the settings field writes.
-    static func defaultProviders(zaiSecrets: any ZAISecretStore) -> [any AgentUsageProvider] {
+    static func defaultProviders(
+        zaiSecrets: any ZAISecretStore,
+        dataDirectory: URL? = nil
+    ) -> [any AgentUsageProvider] {
         var zai = ZAIAgentUsageProvider()
         zai.authStore.storedKey = { try zaiSecrets.apiKey() }
+        var claude = ClaudeAgentUsageProvider()
+        if let dataDirectory {
+            claude.stateStore = ClaudeStateStore(
+                fileURL: dataDirectory.appendingPathComponent(ClaudeStateStore.defaultFileName))
+        }
         return [
             CodexAgentUsageProvider(),
-            ClaudeAgentUsageProvider(),
+            claude,
             GrokAgentUsageProvider(),
             AmpAgentUsageProvider(),
             AntigravityAgentUsageProvider(),
@@ -65,9 +73,10 @@ final class AgentUsageController {
         providers: [any AgentUsageProvider]? = nil,
         preferences: AgentUsagePreferencesStore = AgentUsagePreferencesStore(),
         zaiSecrets: any ZAISecretStore = ZAIKeyMirror(),
+        dataDirectory: URL? = nil,
         now: @escaping @Sendable () -> Date = Date.init
     ) {
-        let providers = providers ?? Self.defaultProviders(zaiSecrets: zaiSecrets)
+        let providers = providers ?? Self.defaultProviders(zaiSecrets: zaiSecrets, dataDirectory: dataDirectory)
         self.providers = providers
         self.preferences = preferences
         self.zaiSecrets = zaiSecrets
@@ -345,7 +354,7 @@ final class AgentUsageController {
             if let only, !only.contains(provider.id) { return false }
             guard !force else { return true }
             if let last = lastAttempt[provider.id],
-               currentTime.timeIntervalSince(last) < Self.refreshThrottle {
+               currentTime.timeIntervalSince(last) < provider.refreshThrottle {
                 return false
             }
             if let failed = lastFailure[provider.id],

@@ -481,6 +481,22 @@
         }
       }
     },
+    "Claude is rate limiting usage requests. Try again in %@." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude 正在限制用量请求的频率。请 %@ 后再试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude 正在限制用量請求的頻率。請 %@ 後再試。"
+          }
+        }
+      }
+    },
     "Claude is rate limiting usage requests. Try again in a few minutes." : {
       "localizations" : {
         "zh-Hans" : {
@@ -573,6 +589,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Claude 每週"
+          }
+        }
+      }
+    },
+    "Claude's saved login expired. Run `claude` to refresh it." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude 保存的登录已过期。运行 `claude` 刷新。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude 儲存的登入資訊已過期。執行 `claude` 更新。"
           }
         }
       }
@@ -1629,6 +1661,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "需要登入"
+          }
+        }
+      }
+    },
+    "Spend" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "消费"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "消費"
           }
         }
       }
