@@ -54,11 +54,16 @@ struct ClaudeAgentUsageProvider: AgentUsageProvider {
         let usageData: Data
         do {
             usageData = try await usageClient.fetchUsage(credentials: credentials, now: currentTime)
+        } catch is CancellationError {
+            return .failure(.network(localized("Cancelled.")))
         } catch let ClaudeUsageClientError.rateLimited(retryAfter) {
             let wait = stateStore.recordRateLimit(retryAfter: retryAfter, at: now())
             return .failure(Self.rateLimitedFailure(wait: wait))
         } catch {
             return .failure(Self.failure(from: error))
+        }
+        guard !Task.isCancelled else {
+            return .failure(.network(localized("Cancelled.")))
         }
         stateStore.clearRateLimit()
 
@@ -76,6 +81,7 @@ struct ClaudeAgentUsageProvider: AgentUsageProvider {
             let fetched = await AgentUsageRequestBudget.optionalData(before: optionalDeadline) {
                 do {
                     let data = try await usageClient.fetchProfile(credentials: credentials, now: now())
+                    try Task.checkCancellation()
                     stateStore.recordProfile(data, for: credentials, serviceName: serviceName, at: now())
                     return data
                 } catch let ClaudeUsageClientError.rateLimited(retryAfter) {

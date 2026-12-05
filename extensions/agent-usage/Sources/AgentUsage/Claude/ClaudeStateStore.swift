@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 /// Persists Claude's server-imposed 429 cooldown window and cached `/api/oauth/profile`
@@ -14,6 +15,9 @@ final class ClaudeStateStore: @unchecked Sendable {
     static let baseRateLimitBackoff: TimeInterval = 3 * 60
     /// Upper bound on exponential 429 backoff (matches Anthropic's ~1h penalty).
     static let maxRateLimitBackoff: TimeInterval = 60 * 60
+    /// Cap on server-supplied `Retry-After` so a malformed header can never
+    /// lock out refreshes indefinitely on disk.
+    static let maxServerRetryAfter: TimeInterval = 2 * 60 * 60
     /// How long a cached `/api/oauth/profile` response stays fresh before re-reading.
     static let profileTTL: TimeInterval = 60 * 60
 
@@ -26,6 +30,7 @@ final class ClaudeStateStore: @unchecked Sendable {
         struct CachedProfile: Codable, Equatable, Sendable {
             var data: Data
             var fetchedAt: Date
+            var tokenFingerprint: String?
             var subscriptionType: String?
             var rateLimitTier: String?
             var serviceName: String?
@@ -55,7 +60,7 @@ final class ClaudeStateStore: @unchecked Sendable {
     }
 
     /// Records a 429 response, advancing exponential backoff and honoring any
-    /// longer `Retry-After` interval from the server.
+    /// longer (bounded) `Retry-After` interval from the server.
     @discardableResult
     func recordRateLimit(retryAfter: TimeInterval?, at now: Date) -> TimeInterval {
         lock.withLock {
@@ -63,7 +68,9 @@ final class ClaudeStateStore: @unchecked Sendable {
             let strikes = (state.rateLimit?.strikes ?? 0) + 1
             let exponent = Double(min(strikes - 1, 10))
             let backoff = min(Self.baseRateLimitBackoff * pow(2, exponent), Self.maxRateLimitBackoff)
-            let serverWait = (retryAfter.map { $0.isFinite && $0 > 0 ? $0 : 0 }) ?? 0
+            let serverWait = min(
+                (retryAfter.map { $0.isFinite && $0 > 0 ? $0 : 0 }) ?? 0,
+                Self.maxServerRetryAfter)
             let wait = max(serverWait, backoff)
             state.rateLimit = PersistedState.RateLimitWindow(
                 until: now.addingTimeInterval(wait),
@@ -84,17 +91,18 @@ final class ClaudeStateStore: @unchecked Sendable {
     }
 
     /// Returns the cached profile JSON and whether it is still fresh enough to
-    /// skip a network read. Stale data is still returned as a fallback if the
-    /// live profile refresh fails or times out.
+    /// skip a network read. A token or config-directory change drops the cache
+    /// immediately so switching accounts never leaks the prior email or plan.
     func cachedProfile(
         for credentials: ClaudeCredentials,
         serviceName: String,
         at now: Date
     ) -> (data: Data, isFresh: Bool)? {
-        lock.withLock {
+        let tokenID = Self.fingerprint(credentials.accessToken)
+        return lock.withLock {
             loadIfNeededLocked()
             guard let cached = state.profile else { return nil }
-            // A different Keychain service means a different config directory.
+            guard cached.tokenFingerprint == tokenID else { return nil }
             if let cachedService = cached.serviceName, cachedService != serviceName {
                 return nil
             }
@@ -112,16 +120,22 @@ final class ClaudeStateStore: @unchecked Sendable {
         serviceName: String,
         at now: Date
     ) {
+        let tokenID = Self.fingerprint(credentials.accessToken)
         lock.withLock {
             loadIfNeededLocked()
             state.profile = PersistedState.CachedProfile(
                 data: data,
                 fetchedAt: now,
+                tokenFingerprint: tokenID,
                 subscriptionType: credentials.subscriptionType,
                 rateLimitTier: credentials.rateLimitTier,
                 serviceName: serviceName)
             saveLocked()
         }
+    }
+
+    private static func fingerprint(_ token: String) -> String {
+        SHA256.hash(data: Data(token.utf8)).prefix(8).map { String(format: "%02x", $0) }.joined()
     }
 
     private func loadIfNeededLocked() {

@@ -571,6 +571,83 @@ struct ClaudeAgentUsageProviderTests {
     func refreshThrottle() {
         #expect(ClaudeAgentUsageProvider().refreshThrottle == 120)
     }
+
+    @Test("switching to a different access token invalidates the cached profile immediately")
+    func profileInvalidatedOnTokenChange() async throws {
+        let now = Date(timeIntervalSince1970: 1_700_000_000)
+        let stateStore = ClaudeStateStore()
+        let firstProvider = Self.provider(
+            record: #"{"claudeAiOauth":{"accessToken":"token-a","scopes":["user:profile"]}}"#,
+            client: StubHTTPClient { request in
+                let body = request.url == ClaudeUsageClient.usageURL
+                    ? #"{"five_hour": {"utilization": 10, "resets_at": null}}"#
+                    : #"{"account": {"email": "first@example.com"}}"#
+                return AgentUsageHTTPResponse(statusCode: 200, headers: [:], body: Data(body.utf8))
+            },
+            stateStore: stateStore,
+            now: { now })
+        let first = try await firstProvider.fetchUsage().get()
+        #expect(first.accountLabel == "first@example.com")
+
+        // New login with a different token: even if profile lookup fails, the
+        // prior account's email must not leak onto the new account's report.
+        let secondProvider = Self.provider(
+            record: #"{"claudeAiOauth":{"accessToken":"token-b","scopes":["user:profile"]}}"#,
+            client: StubHTTPClient { request in
+                if request.url == ClaudeUsageClient.usageURL {
+                    return AgentUsageHTTPResponse(
+                        statusCode: 200, headers: [:],
+                        body: Data(#"{"five_hour": {"utilization": 20, "resets_at": null}}"#.utf8))
+                }
+                return AgentUsageHTTPResponse(statusCode: 500, headers: [:], body: Data())
+            },
+            stateStore: stateStore,
+            now: { now })
+        let second = try await secondProvider.fetchUsage().get()
+        #expect(second.accountLabel == nil)
+    }
+
+    @Test("excessive server Retry-After values are capped so refreshes cannot lock out indefinitely")
+    func retryAfterCapped() {
+        let store = ClaudeStateStore()
+        let now = Date(timeIntervalSince1970: 1_700_000_000)
+        let wait = store.recordRateLimit(retryAfter: 999_999, at: now)
+        #expect(wait == ClaudeStateStore.maxServerRetryAfter)
+    }
+
+    @Test("AgentUsageController honors a provider's custom refreshThrottle")
+    @MainActor
+    func controllerHonorsCustomThrottle() async {
+        let clock = MutableClock(Date(timeIntervalSince1970: 1_700_000_000))
+        let recorder = RequestRecorder()
+        let provider = Self.provider(
+            client: StubHTTPClient { request in
+                recorder.record(request)
+                let body = request.url == ClaudeUsageClient.usageURL
+                    ? #"{"five_hour": {"utilization": 10, "resets_at": null}}"#
+                    : #"{"account": {"email": "person@example.com"}}"#
+                return AgentUsageHTTPResponse(statusCode: 200, headers: [:], body: Data(body.utf8))
+            },
+            now: { clock.now })
+        let controller = AgentUsageController(providers: [provider], now: { clock.now })
+
+        controller.refreshIfNeeded()
+        await controller.waitForPendingRefresh()
+        let initialRequests = recorder.requests.count
+        #expect(initialRequests == 2)
+
+        // After 90s (> global 60s, < Claude's 120s), automatic refresh still skips.
+        clock.advance(by: 90)
+        controller.refreshIfNeeded()
+        await controller.waitForPendingRefresh()
+        #expect(recorder.requests.count == initialRequests)
+
+        // After 125s (> Claude's 120s), automatic refresh runs (and reuses cached profile).
+        clock.advance(by: 35)
+        controller.refreshIfNeeded()
+        await controller.waitForPendingRefresh()
+        #expect(recorder.requests.count == initialRequests + 1)
+    }
 }
 
 private final class MutableClock: @unchecked Sendable {
