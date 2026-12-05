@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.4
+
+- Updated Antigravity quota refresh to use `agy usage --json` directly without starting a CLI conversation, falling back to `agy -p /usage` on older `agy` releases.
+- Updated Antigravity quota labels (`Gemini 5h`, `Gemini Weekly`, `Claude & GPT 5h`, `Claude & GPT Weekly`), added per-group model lists from `agy usage` in the detail view, and dynamically surface any additional groups or buckets `agy usage` returns.
+- Reduced Claude rate-limit errors by caching account profile lookups for an hour, throttling automatic Claude refreshes to two minutes, skipping requests for locally expired tokens, and persisting 429 cooldown windows (honoring `Retry-After`) across restarts.
+- Added Claude Ultra plan support and labeled Enterprise extra usage as Spend.
+
 ## 1.3.3
 
 - Fixed a memory spike when refreshing Antigravity quotas by querying `agy -p /usage` directly instead of scanning the `agy` binary and refreshing OAuth credentials from the Keychain.

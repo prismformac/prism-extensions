@@ -23,7 +23,7 @@ final class AgentUsageSession {
         "singleNumber": .quotaNumber, "singleRing": .quotaRing,
     ]
 
-    private let makeController: @MainActor (any ZAISecretStore) -> AgentUsageController
+    private let makeController: @MainActor (any ZAISecretStore, URL?) -> AgentUsageController
     private let zaiKey = ZAIKeyMirror()
     private(set) var controller: AgentUsageController?
     private var applied: AgentUsagePreferencesStore.Snapshot?
@@ -31,12 +31,16 @@ final class AgentUsageSession {
     private var cacheURL: URL?
     private var context: PrismContext?
 
-    nonisolated init(
-        makeController: @escaping @MainActor (any ZAISecretStore) -> AgentUsageController = {
-            AgentUsageController(zaiSecrets: $0)
+    nonisolated init() {
+        self.makeController = { secrets, dataDirectory in
+            AgentUsageController(zaiSecrets: secrets, dataDirectory: dataDirectory)
         }
+    }
+
+    nonisolated init(
+        makeController: @escaping @MainActor (any ZAISecretStore) -> AgentUsageController
     ) {
-        self.makeController = makeController
+        self.makeController = { secrets, _ in makeController(secrets) }
     }
 
     // MARK: - Requests
@@ -107,7 +111,7 @@ final class AgentUsageSession {
         }
 
         zaiKey.update(.key(key))
-        let controller = makeController(zaiKey)
+        let controller = makeController(zaiKey, context.dataDirectory)
         self.controller = controller
         // Nothing is fetched or published until everything below is in place.
         controller.setFeatureEnabled(false)

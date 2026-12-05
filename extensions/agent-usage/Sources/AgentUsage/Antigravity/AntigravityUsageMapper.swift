@@ -15,11 +15,13 @@ struct AntigravityModelQuota: Equatable, Sendable {
 }
 
 /// Turns Antigravity's quota responses into metrics. The authoritative source
-/// is `retrieveUserQuotaSummary` (`quotaSummaryMetrics`): two pools — Gemini
-/// ("Session"/"Weekly") and every non-Gemini model ("Claude"/"Claude Weekly") —
-/// each with a rolling 5-hour and a weekly window. Builds without that RPC fall
-/// back to the legacy per-model endpoints, whose quotas collapse into the two
-/// 5-hour pool meters keeping each pool's worst remaining fraction.
+/// is `retrieveUserQuotaSummary` / `agy usage --json`: two pools — Gemini
+/// ("Gemini 5h"/"Gemini Weekly") and third-party models ("Claude & GPT 5h"/
+/// "Claude & GPT Weekly") — each with a rolling 5-hour and a weekly window,
+/// plus any additional groups/buckets or model lists `agy usage --json` reports.
+/// Builds without that RPC fall back to the legacy per-model endpoints, whose
+/// quotas collapse into the two 5-hour pool meters keeping each pool's worst
+/// remaining fraction.
 enum AntigravityUsageMapper {
     /// Internal/duplicate model IDs that must never surface as a meter.
     static let modelBlacklist: Set<String> = [
@@ -49,10 +51,10 @@ enum AntigravityUsageMapper {
 
         var title: String {
             switch self {
-            case .session: localized("Session")
-            case .weekly: localized("Weekly")
-            case .claude: "Claude"
-            case .claudeWeekly: localized("Claude Weekly")
+            case .session: localized("\("Gemini") 5h")
+            case .weekly: localized("\("Gemini") Weekly")
+            case .claude: localized("\("Claude & GPT") 5h")
+            case .claudeWeekly: localized("\("Claude & GPT") Weekly")
             }
         }
 
@@ -107,9 +109,13 @@ enum AntigravityUsageMapper {
         }
     }
 
-    /// `agy -p /usage --output-format json` → up to four pool meters. Returns
-    /// `nil` when the payload is not a successful `usage` command response,
-    /// and ignores epoch-0 (`1970-01-01T00:00:00Z`) placeholder reset times.
+    /// `agy usage --json` (and legacy `agy -p /usage --output-format json`) →
+    /// pool quota meters plus per-group model lists when present. Known pools
+    /// keep their canonical IDs and order (Gemini 5h first as the primary
+    /// meter); any new groups or buckets `agy` adds later surface automatically
+    /// using their `group.name` and `window`. Returns `nil` when the payload is
+    /// not a successful `usage` command response, and ignores epoch-0
+    /// (`1970-01-01T00:00:00Z`) placeholder reset times.
     static func cliUsageMetrics(_ data: Data) -> [AgentUsageMetric]? {
         guard let root = AgentUsageParse.jsonObject(data) else { return nil }
         if let status = AgentUsageParse.string(root["status"]), status != "SUCCESS" {
@@ -120,23 +126,151 @@ enum AntigravityUsageMapper {
               let groups = commandData["groups"] as? [[String: Any]]
         else { return nil }
 
-        var pooled: [String: (fraction: Double, resetTime: Date?)] = [:]
-        for bucket in groups.flatMap({ ($0["buckets"] as? [[String: Any]]) ?? [] }) {
-            guard let id = AgentUsageParse.string(bucket["id"]),
-                  summaryBuckets.contains(where: { $0.bucketID == id }),
-                  pooled[id] == nil
-            else { continue }
-            guard let fraction = AgentUsageParse.number(bucket["remaining_fraction"]), fraction.isFinite
-            else { continue }
-            let rawReset = AgentUsageISO8601.date(fromAny: bucket["reset_time"])
-            let resetTime = rawReset.flatMap { $0.timeIntervalSince1970 > 0 ? $0 : nil }
-            pooled[id] = (fraction, resetTime)
+        var knownPooled: [String: (fraction: Double, resetTime: Date?)] = [:]
+        var extraMetrics: [AgentUsageMetric] = []
+        var modelMetrics: [AgentUsageMetric] = []
+        var seenBucketIDs: Set<String> = []
+        var seenMetricIDs: Set<String> = Set(summaryBuckets.map(\.pool.id))
+        var seenModelIDs: Set<String> = []
+
+        for group in groups {
+            let groupLabel = formattedGroupLabel(AgentUsageParse.string(group["name"]))
+            let buckets = (group["buckets"] as? [[String: Any]]) ?? []
+            var groupExtra: [(rank: Int, metric: AgentUsageMetric)] = []
+            var groupHadUsableBucket = false
+
+            for bucket in buckets {
+                guard let rawID = AgentUsageParse.string(bucket["id"]),
+                      seenBucketIDs.insert(rawID).inserted
+                else { continue }
+                guard let fraction = AgentUsageParse.number(bucket["remaining_fraction"]),
+                      fraction.isFinite
+                else { continue }
+                let rawReset = AgentUsageISO8601.date(fromAny: bucket["reset_time"])
+                let resetTime = rawReset.flatMap { $0.timeIntervalSince1970 > 0 ? $0 : nil }
+                groupHadUsableBucket = true
+
+                if summaryBuckets.contains(where: { $0.bucketID == rawID }) {
+                    knownPooled[rawID] = (fraction, resetTime)
+                } else {
+                    let window = AgentUsageParse.string(bucket["window"])?.lowercased()
+                    let windowSeconds: Int?
+                    let rank: Int
+                    switch window {
+                    case "5h":
+                        windowSeconds = sessionWindowSeconds
+                        rank = 0
+                    case "weekly":
+                        windowSeconds = weeklyWindowSeconds
+                        rank = 1
+                    default:
+                        windowSeconds = nil
+                        rank = 2
+                    }
+                    let id = uniqueID("bucket-\(slug(rawID))", used: &seenMetricIDs)
+                    let title = dynamicBucketTitle(
+                        groupLabel: groupLabel,
+                        window: window,
+                        bucketName: AgentUsageParse.string(bucket["name"]),
+                        fallbackID: rawID)
+                    groupExtra.append((
+                        rank,
+                        progressMetric(
+                            id: id,
+                            title: title,
+                            fraction: fraction,
+                            resetTime: resetTime,
+                            windowSeconds: windowSeconds)
+                    ))
+                }
+            }
+
+            extraMetrics += groupExtra.sorted { $0.rank < $1.rank }.map(\.metric)
+
+            if groupHadUsableBucket,
+               let groupLabel,
+               let models = groupModels(from: AgentUsageParse.string(group["description"]))
+            {
+                let id = uniqueID("models-\(slug(groupLabel))", used: &seenModelIDs)
+                modelMetrics.append(AgentUsageMetric(
+                    id: id,
+                    title: localized("\(groupLabel) Models"),
+                    section: .perModel,
+                    value: .text(models)))
+            }
         }
 
-        return summaryBuckets.compactMap { spec in
-            guard let entry = pooled[spec.bucketID] else { return nil }
+        let knownMetrics = summaryBuckets.compactMap { spec -> AgentUsageMetric? in
+            guard let entry = knownPooled[spec.bucketID] else { return nil }
             return metric(pool: spec.pool, fraction: entry.fraction, resetTime: entry.resetTime)
         }
+        return knownMetrics + extraMetrics + modelMetrics
+    }
+
+    /// `"Gemini Models"` → `"Gemini"`; `"Claude and GPT models"` → `"Claude & GPT"`.
+    static func formattedGroupLabel(_ raw: String?) -> String? {
+        guard let trimmed = raw?.trimmedCredentialValue.nilIfEmpty else { return nil }
+        var label = trimmed.replacingOccurrences(
+            of: #"\s+models$"#, with: "", options: [.regularExpression, .caseInsensitive])
+        label = label.replacingOccurrences(
+            of: #"\s+and\s+"#, with: " & ", options: [.regularExpression, .caseInsensitive])
+        return label.trimmedCredentialValue.nilIfEmpty ?? trimmed
+    }
+
+    /// Extracts the comma-separated model list from `agy usage`'s
+    /// `"Models within this group: …"` group description.
+    static func groupModels(from description: String?) -> String? {
+        guard let trimmed = description?.trimmedCredentialValue.nilIfEmpty else { return nil }
+        let prefix = "models within this group:"
+        guard trimmed.lowercased().hasPrefix(prefix) else { return nil }
+        return String(trimmed.dropFirst(prefix.count)).trimmedCredentialValue.nilIfEmpty
+    }
+
+    private static func dynamicBucketTitle(
+        groupLabel: String?,
+        window: String?,
+        bucketName: String?,
+        fallbackID: String
+    ) -> String {
+        switch window {
+        case "5h":
+            return groupLabel.map { localized("\($0) 5h") } ?? localized("5h Limit")
+        case "weekly":
+            return groupLabel.map { localized("\($0) Weekly") } ?? localized("Weekly Limit")
+        default:
+            let cleanedBucket = bucketName?.replacingOccurrences(
+                of: #"\s+(?:limit\s+)?remaining$"#,
+                with: "",
+                options: [.regularExpression, .caseInsensitive]
+            ).trimmedCredentialValue.nilIfEmpty
+            if let groupLabel, let cleanedBucket {
+                return "\(groupLabel) — \(cleanedBucket)"
+            }
+            return cleanedBucket ?? groupLabel ?? fallbackID
+        }
+    }
+
+    private static func uniqueID(_ base: String, used: inout Set<String>) -> String {
+        if used.insert(base).inserted { return base }
+        var suffix = 2
+        while !used.insert("\(base)-\(suffix)").inserted { suffix += 1 }
+        return "\(base)-\(suffix)"
+    }
+
+    private static func slug(_ value: String) -> String {
+        var result = ""
+        var previousWasDash = false
+        for ch in value.lowercased() {
+            if ch.isLetter || ch.isNumber {
+                result.append(ch)
+                previousWasDash = false
+            } else if !result.isEmpty && !previousWasDash {
+                result.append("-")
+                previousWasDash = true
+            }
+        }
+        while result.last == "-" { result.removeLast() }
+        return result.isEmpty ? "other" : result
     }
 
     // MARK: - Language-server endpoints
@@ -225,10 +359,25 @@ enum AntigravityUsageMapper {
     }
 
     static func metric(pool: Pool, fraction: Double, resetTime: Date?) -> AgentUsageMetric {
-        let clamped = min(max(fraction, 0), 1)
-        return AgentUsageMetric(
+        progressMetric(
             id: pool.id,
             title: pool.title,
+            fraction: fraction,
+            resetTime: resetTime,
+            windowSeconds: pool.windowSeconds)
+    }
+
+    private static func progressMetric(
+        id: String,
+        title: String,
+        fraction: Double,
+        resetTime: Date?,
+        windowSeconds: Int?
+    ) -> AgentUsageMetric {
+        let clamped = min(max(fraction, 0), 1)
+        return AgentUsageMetric(
+            id: id,
+            title: title,
             section: .limits,
             value: .progress(
                 // Whole percents keep a fresh window at 0 so "not started" reads
@@ -237,7 +386,7 @@ enum AntigravityUsageMapper {
                 limit: 100,
                 format: .percent,
                 resetsAt: resetTime,
-                windowSeconds: pool.windowSeconds))
+                windowSeconds: windowSeconds))
     }
 
     /// "Gemini 3 Pro (High)" → the Gemini pool; every other model shares the

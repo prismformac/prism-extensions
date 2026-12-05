@@ -8,12 +8,18 @@ protocol AgentUsageProvider: Sendable {
     var displayName: String { get }
     /// Brand mark (or a fallback tile) for the list row and detail header.
     var icon: AgentUsageProviderIcon { get }
+    /// Minimum interval between automatic refreshes (list open / widget load).
+    var refreshThrottle: TimeInterval { get }
 
     /// Cheap local probe (files only, never the network) used to decide whether
     /// the provider is on before the user has expressed a preference.
     func hasLocalCredentials() -> Bool
 
     func fetchUsage() async -> Result<AgentUsageReport, AgentUsageFailure>
+}
+
+extension AgentUsageProvider {
+    var refreshThrottle: TimeInterval { AgentUsageController.refreshThrottle }
 }
 
 /// Outbound request shape for read-only usage queries.

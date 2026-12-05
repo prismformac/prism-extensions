@@ -25,6 +25,7 @@ enum ClaudeUsageMapper {
     /// `organization_type` values from `/api/oauth/profile`, mapped to the
     /// credential record's `subscriptionType` vocabulary as Claude Code does.
     static let organizationSubscriptionTypes: [String: String] = [
+        "claude_ultra": "ultra",
         "claude_max": "max",
         "claude_pro": "pro",
         "claude_enterprise": "enterprise",
@@ -60,13 +61,6 @@ enum ClaudeUsageMapper {
             metrics.append(weekly)
         }
         metrics += scopedWeeklyMetrics(root)
-        // An error envelope or a reshaped payload has no quota rows; failing
-        // keeps the last good report on screen as stale instead of blanking it.
-        guard !metrics.isEmpty else { throw AgentUsageClientError.invalidResponse }
-        if let extraUsage = extraUsageMetric(root["extra_usage"]) {
-            metrics.append(extraUsage)
-        }
-
         let profile = profileData.flatMap(AgentUsageParse.jsonObject)
         let organization = profile?["organization"] as? [String: Any]
         let profileSubscription = AgentUsageParse.string(organization?["organization_type"])
@@ -81,6 +75,13 @@ enum ClaudeUsageMapper {
         } ?? planName(
             subscriptionType: credentials.subscriptionType,
             rateLimitTier: credentials.rateLimitTier)
+
+        // An error envelope or a reshaped payload has no quota rows; failing
+        // keeps the last good report on screen as stale instead of blanking it.
+        guard !metrics.isEmpty else { throw AgentUsageClientError.invalidResponse }
+        if let extraUsage = extraUsageMetric(root["extra_usage"], isEnterprise: plan == "Enterprise") {
+            metrics.append(extraUsage)
+        }
 
         return AgentUsageReport(
             providerID: .claude,
@@ -112,7 +113,7 @@ enum ClaudeUsageMapper {
                 used: AgentUsageParse.clampPercent(utilization),
                 limit: 100,
                 format: .percent,
-                resetsAt: AgentUsageISO8601.date(from: window["resets_at"] as? String),
+                resetsAt: AgentUsageISO8601.date(fromAny: window["resets_at"]),
                 windowSeconds: windowSeconds
             )
         )
@@ -135,7 +136,7 @@ enum ClaudeUsageMapper {
                 used: AgentUsageParse.clampPercent(percent),
                 limit: 100,
                 format: .percent,
-                resetsAt: AgentUsageISO8601.date(from: entry["resets_at"] as? String),
+                resetsAt: AgentUsageISO8601.date(fromAny: entry["resets_at"]),
                 windowSeconds: windowSeconds
             )
         )
@@ -181,16 +182,18 @@ enum ClaudeUsageMapper {
 
     // MARK: - Extra usage
 
-    /// Pay-as-you-go spend past the plan limits. Amounts arrive in minor units
-    /// (`decimal_places`, cents by default). Only US dollars render as a meter,
-    /// because the shared currency format is dollar-denominated.
-    static func extraUsageMetric(_ value: Any?) -> AgentUsageMetric? {
+    /// Pay-as-you-go spend past the plan limits (or total monthly spend on
+    /// Enterprise plans). Amounts arrive in minor units (`decimal_places`,
+    /// cents by default). Only US dollars render as a meter, because the shared
+    /// currency format is dollar-denominated.
+    static func extraUsageMetric(_ value: Any?, isEnterprise: Bool = false) -> AgentUsageMetric? {
         guard let extra = value as? [String: Any],
               let isEnabled = AgentUsageParse.bool(extra["is_enabled"])
         else { return nil }
+        let title = isEnterprise ? localized("Spend") : localized("Extra Usage")
         guard isEnabled else {
             return AgentUsageMetric(
-                id: "extra-usage", title: localized("Extra Usage"), section: .creditsAndResets, value: .badge(localized("Off")))
+                id: "extra-usage", title: title, section: .creditsAndResets, value: .badge(localized("Off")))
         }
 
         let decimalPlaces = AgentUsageParse.number(extra["decimal_places"]).map { min(max($0, 0), 6) } ?? 2
@@ -203,7 +206,7 @@ enum ClaudeUsageMapper {
             if let limit, limit > 0 {
                 return AgentUsageMetric(
                     id: "extra-usage",
-                    title: localized("Extra Usage"),
+                    title: title,
                     section: .creditsAndResets,
                     value: .progress(
                         used: used, limit: limit, format: .currency, resetsAt: nil, windowSeconds: nil)
@@ -211,7 +214,7 @@ enum ClaudeUsageMapper {
             }
             return AgentUsageMetric(
                 id: "extra-usage",
-                title: localized("Extra Usage"),
+                title: title,
                 section: .creditsAndResets,
                 value: .text(localized("\(String(format: "$%.2f", used)) used"))
             )
@@ -219,7 +222,7 @@ enum ClaudeUsageMapper {
         let usedText = String(format: "%.2f", used)
         return AgentUsageMetric(
             id: "extra-usage",
-            title: localized("Extra Usage"),
+            title: title,
             section: .creditsAndResets,
             value: .text(limit.map { localized("\(usedText) of \(String(format: "%.2f", $0)) \(currency)") }
                 ?? "\(usedText) \(currency)")

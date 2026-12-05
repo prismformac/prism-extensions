@@ -229,10 +229,46 @@ struct ClaudeUsageMapperTests {
         ("pro", nil, "Pro"),
         ("max", "default_claude_max_5x", "Max 5x"),
         ("max", "default_claude_ai", "Max"),
+        ("ultra", nil, "Ultra"),
         ("team", nil, "Team"),
     ] as [(String, String?, String)])
     func planNames(subscription: String, tier: String?, expected: String) {
         #expect(ClaudeUsageMapper.planName(subscriptionType: subscription, rateLimitTier: tier) == expected)
+    }
+
+    @Test("enterprise plans label extra usage as Spend and ultra orgs map to Ultra")
+    func enterpriseAndUltraPlans() throws {
+        let enterpriseProfile = Data(#"{"organization": {"organization_type": "claude_enterprise"}}"#.utf8)
+        let enterpriseReport = try ClaudeUsageMapper.report(
+            from: Self.usageBody(extraUsage: """
+                {"is_enabled": true, "monthly_limit": 10000, "used_credits": 2500, "currency": "USD", "decimal_places": 2}
+                """),
+            profile: enterpriseProfile,
+            credentials: Self.credentials,
+            fetchedAt: Self.now)
+        #expect(enterpriseReport.plan == "Enterprise")
+        let spend = try #require(enterpriseReport.metrics.first { $0.id == "extra-usage" })
+        #expect(spend.title == "Spend")
+
+        let ultraProfile = Data(#"{"organization": {"organization_type": "claude_ultra"}}"#.utf8)
+        let ultraReport = try ClaudeUsageMapper.report(
+            from: Self.usageBody(),
+            profile: ultraProfile,
+            credentials: Self.credentials,
+            fetchedAt: Self.now)
+        #expect(ultraReport.plan == "Ultra")
+    }
+
+    @Test("numeric resets_at timestamps decode alongside ISO-8601 strings")
+    func numericResetTime() throws {
+        let body = Data(#"{"five_hour": {"utilization": 25, "resets_at": 1700010000}}"#.utf8)
+        let report = try ClaudeUsageMapper.report(
+            from: body, profile: nil, credentials: Self.credentials, fetchedAt: Self.now)
+        guard case let .progress(_, _, _, resetsAt, _) = report.metrics.first?.value else {
+            Issue.record("expected a progress meter")
+            return
+        }
+        #expect(resetsAt == Date(timeIntervalSince1970: 1_700_010_000))
     }
 }
 
@@ -359,14 +395,18 @@ struct ClaudeAuthStoreTests {
 struct ClaudeAgentUsageProviderTests {
     private static func provider(
         record: String = #"{"claudeAiOauth":{"accessToken":"saved-token","scopes":["user:profile"]}}"#,
-        client: any AgentUsageHTTPClient
+        client: any AgentUsageHTTPClient,
+        stateStore: ClaudeStateStore = ClaudeStateStore(),
+        now: @escaping @Sendable () -> Date = { Date(timeIntervalSince1970: 1_700_000_000) }
     ) -> ClaudeAgentUsageProvider {
         ClaudeAgentUsageProvider(
             authStore: ClaudeAuthStore(
                 environment: ["CLAUDE_CONFIG_DIR": "/nonexistent/prism-claude-tests"],
                 readKeychainSecret: { _ in Data(record.utf8) },
                 keychainItemExists: { _ in true }),
-            client: client)
+            client: client,
+            stateStore: stateStore,
+            now: now)
     }
 
     @Test("sends the bearer token and OAuth beta header to the usage endpoint")
@@ -412,6 +452,214 @@ struct ClaudeAgentUsageProviderTests {
         ).fetchUsage()
         #expect(result.failureValue?.isMissingCredentials == true)
         #expect(!flag.isSet)
+    }
+
+    @Test("a locally expired token asks for `claude` without hitting the network")
+    func locallyExpiredToken() async {
+        let now = Date(timeIntervalSince1970: 1_700_000_000)
+        let flag = FlagRecorder()
+        let client = StubHTTPClient { _ in
+            flag.set()
+            return AgentUsageHTTPResponse(statusCode: 200, headers: [:], body: Data())
+        }
+        let result = await Self.provider(
+            record: #"{"claudeAiOauth":{"accessToken":"t","expiresAt":1699999999000,"scopes":["user:profile"]}}"#,
+            client: client,
+            now: { now }
+        ).fetchUsage()
+        #expect(result.failureValue?.shortStatusText == "Sign In")
+        #expect(result.failureValue?.message.contains("expired") == true)
+        #expect(!flag.isSet)
+    }
+
+    @Test("profile responses are cached for an hour so routine refreshes send one request")
+    func profileCaching() async throws {
+        let clock = MutableClock(Date(timeIntervalSince1970: 1_700_000_000))
+        let recorder = RequestRecorder()
+        let stateStore = ClaudeStateStore()
+        let client = StubHTTPClient { request in
+            recorder.record(request)
+            let body = request.url == ClaudeUsageClient.usageURL
+                ? #"{"five_hour": {"utilization": 15, "resets_at": null}}"#
+                : #"{"account": {"email": "person@example.com"}, "organization": {"organization_type": "claude_pro"}}"#
+            return AgentUsageHTTPResponse(statusCode: 200, headers: [:], body: Data(body.utf8))
+        }
+        let provider = Self.provider(client: client, stateStore: stateStore, now: { clock.now })
+
+        let first = try await provider.fetchUsage().get()
+        #expect(first.accountLabel == "person@example.com")
+        #expect(first.plan == "Pro")
+        #expect(recorder.requests.map(\.url) == [ClaudeUsageClient.usageURL, ClaudeUsageClient.profileURL])
+
+        // 10 minutes later: profile stays cached, only usage goes out.
+        clock.advance(by: 600)
+        let second = try await provider.fetchUsage().get()
+        #expect(second.accountLabel == "person@example.com")
+        #expect(second.plan == "Pro")
+        #expect(recorder.requests.map(\.url) == [
+            ClaudeUsageClient.usageURL, ClaudeUsageClient.profileURL, ClaudeUsageClient.usageURL,
+        ])
+
+        // Past the 1-hour TTL: profile is refreshed again.
+        clock.advance(by: 3600)
+        _ = try await provider.fetchUsage().get()
+        #expect(recorder.requests.map(\.url) == [
+            ClaudeUsageClient.usageURL, ClaudeUsageClient.profileURL,
+            ClaudeUsageClient.usageURL,
+            ClaudeUsageClient.usageURL, ClaudeUsageClient.profileURL,
+        ])
+    }
+
+    @Test("429 cooldown persists across restarts, honors Retry-After, and clears on 2xx")
+    func persistedRateLimitCooldown() async throws {
+        let tempDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("prism-claude-state-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+        let stateFile = tempDir.appendingPathComponent(ClaudeStateStore.defaultFileName)
+
+        let clock = MutableClock(Date(timeIntervalSince1970: 1_700_000_000))
+        let recorder = RequestRecorder()
+        let limitedClient = StubHTTPClient { request in
+            recorder.record(request)
+            return AgentUsageHTTPResponse(statusCode: 429, headers: ["Retry-After": "600"], body: Data())
+        }
+        let firstProvider = Self.provider(
+            client: limitedClient,
+            stateStore: ClaudeStateStore(fileURL: stateFile),
+            now: { clock.now })
+
+        let limited = await firstProvider.fetchUsage()
+        #expect(limited.failureValue?.message.contains("10m") == true)
+        #expect(recorder.requests.count == 1)
+
+        // Simulate a restarted process loading the same state file 5 minutes later.
+        clock.advance(by: 300)
+        let restartedProvider = Self.provider(
+            client: StubHTTPClient { request in
+                recorder.record(request)
+                return AgentUsageHTTPResponse(
+                    statusCode: 200, headers: [:],
+                    body: Data(#"{"five_hour": {"utilization": 20, "resets_at": null}}"#.utf8))
+            },
+            stateStore: ClaudeStateStore(fileURL: stateFile),
+            now: { clock.now })
+
+        let stillCoolingDown = await restartedProvider.fetchUsage()
+        #expect(stillCoolingDown.failureValue?.message.contains("5m") == true)
+        #expect(recorder.requests.count == 1)
+
+        // Once the 10-minute cooldown ends, the request goes through and clears strikes.
+        clock.advance(by: 301)
+        let recovered = try await restartedProvider.fetchUsage().get()
+        #expect(recovered.metrics.map(\.id) == ["session"])
+        #expect(recorder.requests.count >= 2)
+    }
+
+    @Test("Retry-After parses both delta seconds and RFC 7231 HTTP dates")
+    func retryAfterParsing() {
+        let now = Date(timeIntervalSince1970: 1_700_000_000) // Tue, 14 Nov 2023 22:13:20 GMT
+        let secondsResponse = AgentUsageHTTPResponse(
+            statusCode: 429, headers: ["retry-after": "240"], body: Data())
+        #expect(ClaudeUsageClient.retryAfter(from: secondsResponse, now: now) == 240)
+
+        let dateResponse = AgentUsageHTTPResponse(
+            statusCode: 429, headers: ["Retry-After": "Tue, 14 Nov 2023 22:23:20 GMT"], body: Data())
+        #expect(ClaudeUsageClient.retryAfter(from: dateResponse, now: now) == 600)
+    }
+
+    @Test("Claude uses a two-minute automatic refresh throttle")
+    func refreshThrottle() {
+        #expect(ClaudeAgentUsageProvider().refreshThrottle == 120)
+    }
+
+    @Test("switching to a different access token invalidates the cached profile immediately")
+    func profileInvalidatedOnTokenChange() async throws {
+        let now = Date(timeIntervalSince1970: 1_700_000_000)
+        let stateStore = ClaudeStateStore()
+        let firstProvider = Self.provider(
+            record: #"{"claudeAiOauth":{"accessToken":"token-a","scopes":["user:profile"]}}"#,
+            client: StubHTTPClient { request in
+                let body = request.url == ClaudeUsageClient.usageURL
+                    ? #"{"five_hour": {"utilization": 10, "resets_at": null}}"#
+                    : #"{"account": {"email": "first@example.com"}}"#
+                return AgentUsageHTTPResponse(statusCode: 200, headers: [:], body: Data(body.utf8))
+            },
+            stateStore: stateStore,
+            now: { now })
+        let first = try await firstProvider.fetchUsage().get()
+        #expect(first.accountLabel == "first@example.com")
+
+        // New login with a different token: even if profile lookup fails, the
+        // prior account's email must not leak onto the new account's report.
+        let secondProvider = Self.provider(
+            record: #"{"claudeAiOauth":{"accessToken":"token-b","scopes":["user:profile"]}}"#,
+            client: StubHTTPClient { request in
+                if request.url == ClaudeUsageClient.usageURL {
+                    return AgentUsageHTTPResponse(
+                        statusCode: 200, headers: [:],
+                        body: Data(#"{"five_hour": {"utilization": 20, "resets_at": null}}"#.utf8))
+                }
+                return AgentUsageHTTPResponse(statusCode: 500, headers: [:], body: Data())
+            },
+            stateStore: stateStore,
+            now: { now })
+        let second = try await secondProvider.fetchUsage().get()
+        #expect(second.accountLabel == nil)
+    }
+
+    @Test("excessive server Retry-After values are capped so refreshes cannot lock out indefinitely")
+    func retryAfterCapped() {
+        let store = ClaudeStateStore()
+        let now = Date(timeIntervalSince1970: 1_700_000_000)
+        let wait = store.recordRateLimit(retryAfter: 999_999, at: now)
+        #expect(wait == ClaudeStateStore.maxServerRetryAfter)
+    }
+
+    @Test("AgentUsageController honors a provider's custom refreshThrottle")
+    @MainActor
+    func controllerHonorsCustomThrottle() async {
+        let clock = MutableClock(Date(timeIntervalSince1970: 1_700_000_000))
+        let recorder = RequestRecorder()
+        let provider = Self.provider(
+            client: StubHTTPClient { request in
+                recorder.record(request)
+                let body = request.url == ClaudeUsageClient.usageURL
+                    ? #"{"five_hour": {"utilization": 10, "resets_at": null}}"#
+                    : #"{"account": {"email": "person@example.com"}}"#
+                return AgentUsageHTTPResponse(statusCode: 200, headers: [:], body: Data(body.utf8))
+            },
+            now: { clock.now })
+        let controller = AgentUsageController(providers: [provider], now: { clock.now })
+
+        controller.refreshIfNeeded()
+        await controller.waitForPendingRefresh()
+        let initialRequests = recorder.requests.count
+        #expect(initialRequests == 2)
+
+        // After 90s (> global 60s, < Claude's 120s), automatic refresh still skips.
+        clock.advance(by: 90)
+        controller.refreshIfNeeded()
+        await controller.waitForPendingRefresh()
+        #expect(recorder.requests.count == initialRequests)
+
+        // After 125s (> Claude's 120s), automatic refresh runs (and reuses cached profile).
+        clock.advance(by: 35)
+        controller.refreshIfNeeded()
+        await controller.waitForPendingRefresh()
+        #expect(recorder.requests.count == initialRequests + 1)
+    }
+}
+
+private final class MutableClock: @unchecked Sendable {
+    private let lock = NSLock()
+    private var current: Date
+
+    init(_ initial: Date) { self.current = initial }
+
+    var now: Date { lock.withLock { current } }
+
+    func advance(by seconds: TimeInterval) {
+        lock.withLock { current = current.addingTimeInterval(seconds) }
     }
 }
 
