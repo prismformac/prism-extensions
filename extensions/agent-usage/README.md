@@ -22,12 +22,12 @@ Prism's data folder for this extension so they show at once next time.
 | Claude | Claude Code's login in the Keychain, or `~/.claude/.credentials.json` | api.anthropic.com |
 | Grok | `~/.grok/auth.json` | cli-chat-proxy.grok.com, auth.x.ai |
 | Amp | `~/.local/share/amp/secrets.json` | ampcode.com |
-| Antigravity | the running language server (`ps`, `lsof`), or `agy -p /usage` | localhost (or through `agy`) |
+| Antigravity | the running language server (`ps`, `lsof`), or `agy usage` | localhost (or through `agy`) |
 | Devin | `~/.local/share/devin/credentials.toml`, or the Devin app's saved login | server.codeium.com |
 | Z.ai | the key from settings, `ZAI_API_KEY`, `~/.config/zai/key.json`, or a Claude Code token pointed at z.ai | api.z.ai |
 
 Capabilities: `network`, `readHomeFiles`, `keychainRead` (Claude Code's login),
-`spawnProcesses` (`ps`, `lsof`, and `agy -p /usage` for Antigravity, plus
+`spawnProcesses` (`ps`, `lsof`, and `agy usage` for Antigravity, plus
 `security` for Claude Code's login). The first Keychain read asks for permission.
 
 ## Development

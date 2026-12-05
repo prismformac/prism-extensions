@@ -9,9 +9,11 @@ import Foundation
 /// 1. Antigravity language server (running desktop app / IDE extension).
 /// 2. `agy` language server (running CLI: the bare `agy` binary or the
 ///    `language_server` it installs under `antigravity-cli`).
-/// 3. `agy -p /usage --output-format json`: when no local language server
-///    answers (desktop app closed, or `agy` gated behind a runtime CSRF token),
-///    the `agy` CLI handles its own credentials and queries Cloud Code directly.
+/// 3. `agy usage --json` (falling back to `agy -p /usage --output-format json`
+///    on older `agy` builds without the `usage` subcommand): when no local
+///    language server answers (desktop app closed, or `agy` gated behind a
+///    runtime CSRF token), the `agy` CLI handles its own credentials and
+///    queries Cloud Code directly without starting a conversation.
 ///
 /// On the language-server sources `RetrieveUserQuotaSummary` is tried first —
 /// the only endpoint reporting the merged pools and the weekly windows;
@@ -64,7 +66,7 @@ struct AntigravityAgentUsageProvider: AgentUsageProvider {
             break
         }
         // The local API produced nothing — an unsigned-in or CSRF-gated `agy`
-        // is indistinguishable from a dead port, so `agy -p /usage` is the
+        // is indistinguishable from a dead port, so `agy usage --json` is the
         // fallback that still reaches the same quota service without scanning
         // binaries or touching Keychain directly.
         if let agyPath = cliExecutables.first(where: fileExists) {
@@ -78,11 +80,12 @@ struct AntigravityAgentUsageProvider: AgentUsageProvider {
     private func cliUsage(executable: String) async -> Result<AgentUsageReport, AgentUsageFailure> {
         let runner = discovery.processRunner
         let timeout = max(Double(AgentUsageTiming.current.refreshDeadlineSeconds - 1), 1)
-        let output: AntigravityProcessResult
+        let deadline = ContinuousClock.now.advanced(by: .seconds(timeout))
+        var output: AntigravityProcessResult
         do {
             output = try await runner.runAsync(
                 executable: executable,
-                arguments: ["-p", "/usage", "--output-format", "json", "--print-timeout", "\(Int(timeout))s"],
+                arguments: ["usage", "--json"],
                 timeout: timeout)
         } catch is CancellationError {
             return .failure(.network(localized("Cancelled.")))
@@ -93,6 +96,35 @@ struct AntigravityAgentUsageProvider: AgentUsageProvider {
         guard !Task.isCancelled else {
             return .failure(.network(localized("Cancelled.")))
         }
+
+        // Older `agy` releases (< 1.5.22) lack the `usage` subcommand and exit
+        // non-zero with a CLI argument error; fall back to print mode for them.
+        if !output.succeeded {
+            let initialCombined = output.stdout + "\n" + output.stderr
+            if !Self.looksLikeAuthFailure(initialCombined),
+               Self.looksLikeUnsupportedSubcommand(initialCombined)
+            {
+                let remaining = max(Self.remainingSeconds(until: deadline), 1)
+                do {
+                    output = try await runner.runAsync(
+                        executable: executable,
+                        arguments: [
+                            "-p", "/usage", "--output-format", "json",
+                            "--print-timeout", "\(Int(remaining.rounded(.down)))s",
+                        ],
+                        timeout: remaining)
+                } catch is CancellationError {
+                    return .failure(.network(localized("Cancelled.")))
+                } catch {
+                    return .failure(.network(
+                        localized("Couldn't reach Antigravity's quota service. Check your connection.")))
+                }
+                guard !Task.isCancelled else {
+                    return .failure(.network(localized("Cancelled.")))
+                }
+            }
+        }
+
         let combinedOutput = output.stdout + "\n" + output.stderr
         guard output.succeeded else {
             if Self.looksLikeAuthFailure(combinedOutput) {
@@ -117,6 +149,22 @@ struct AntigravityAgentUsageProvider: AgentUsageProvider {
             accountLabel: nil,
             metrics: metrics,
             fetchedAt: Date()))
+    }
+
+    private static func remainingSeconds(until deadline: ContinuousClock.Instant) -> TimeInterval {
+        let duration = ContinuousClock.now.duration(to: deadline)
+        let (seconds, attoseconds) = duration.components
+        return Double(seconds) + Double(attoseconds) / 1e18
+    }
+
+    private static func looksLikeUnsupportedSubcommand(_ text: String) -> Bool {
+        let lower = text.lowercased()
+        return lower.contains("unexpected argument")
+            || lower.contains("unknown command")
+            || lower.contains("unknown subcommand")
+            || lower.contains("flag provided but not defined")
+            || lower.contains("unknown flag")
+            || lower.contains("usage of agy")
     }
 
     private static func looksLikeAuthFailure(_ text: String) -> Bool {

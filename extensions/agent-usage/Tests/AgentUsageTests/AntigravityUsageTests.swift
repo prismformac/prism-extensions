@@ -1,4 +1,5 @@
 import Foundation
+import PrismExtensionKit
 import Testing
 @testable import AgentUsage
 
@@ -44,7 +45,7 @@ struct AntigravityUsageMapperTests {
         """.utf8)
 
         let metrics = AntigravityUsageMapper.quotaSummaryMetrics(body)
-        #expect(metrics?.map(\.title) == ["Session", "Weekly", "Claude", "Claude Weekly"])
+        #expect(metrics?.map(\.title) == ["Gemini 5h", "Gemini Weekly", "Claude & GPT 5h", "Claude & GPT Weekly"])
         guard case let .progress(used, _, _, _, _) = metrics?[0].value else {
             Issue.record("expected a progress metric")
             return
@@ -66,7 +67,7 @@ struct AntigravityUsageMapperTests {
         """.utf8)
         let metrics = AntigravityUsageMapper.quotaSummaryMetrics(body)
         #expect(metrics?.count == 1)
-        #expect(metrics?.first?.title == "Session")
+        #expect(metrics?.first?.title == "Gemini 5h")
     }
 
     @Test("a parsed summary with no usable buckets is authoritative and empty")
@@ -87,7 +88,7 @@ struct AntigravityUsageMapperTests {
         """.utf8)
         let metrics = AntigravityUsageMapper.quotaSummaryMetrics(body)
         #expect(metrics?.count == 1)
-        #expect(metrics?.first?.title == "Session")
+        #expect(metrics?.first?.title == "Gemini 5h")
     }
 
     @Test("legacy pooling keeps each pool's worst fraction")
@@ -106,7 +107,7 @@ struct AntigravityUsageMapperTests {
                                   remainingFraction: 0.0, resetTime: nil),
         ])
 
-        #expect(metrics.map(\.title) == ["Session", "Claude"])
+        #expect(metrics.map(\.title) == ["Gemini 5h", "Claude & GPT 5h"])
         guard case let .progress(sessionUsed, _, _, _, sessionWindow) = metrics[0].value,
               case let .progress(claudeUsed, _, _, _, _) = metrics[1].value
         else {
@@ -161,7 +162,7 @@ struct AntigravityUsageMapperTests {
                                   remainingFraction: 0.5, resetTime: nil),
         ])
         let merged = AntigravityUsageMapper.mergeSummaryMetrics(summary, fallback: fallback)
-        #expect(merged.map(\.title) == ["Session", "Claude", "Claude Weekly"])
+        #expect(merged.map(\.title) == ["Gemini 5h", "Claude & GPT 5h", "Claude & GPT Weekly"])
         guard case let .progress(sessionUsed, _, _, _, _) = merged[0].value,
               case let .progress(claudeUsed, _, _, _, _) = merged[1].value
         else {
@@ -173,7 +174,7 @@ struct AntigravityUsageMapperTests {
         #expect(claudeUsed == 0)
     }
 
-    @Test("agy -p /usage JSON maps the four pool buckets and drops epoch-0 reset times")
+    @Test("agy usage JSON maps pools, model lists, and drops epoch-0 reset times")
     func cliUsageMapping() throws {
         let json = Data("""
         {
@@ -182,27 +183,44 @@ struct AntigravityUsageMapperTests {
                 "name": "usage",
                 "data": {
                     "groups": [
-                        {"name": "Gemini Models", "buckets": [
-                            {"id": "gemini-weekly", "window": "weekly", "remaining_fraction": 0.8114, "reset_time": "2026-12-08T07:53:36Z"},
-                            {"id": "gemini-5h", "window": "5h", "remaining_fraction": 0.9809, "reset_time": "2026-12-02T08:50:30Z"}
-                        ]},
-                        {"name": "Claude and GPT models", "buckets": [
-                            {"id": "3p-weekly", "window": "weekly", "remaining_fraction": 1, "reset_time": "1970-01-01T00:00:00Z"},
-                            {"id": "3p-5h", "window": "5h", "remaining_fraction": 1, "reset_time": "1970-01-01T00:00:00Z"}
-                        ]}
+                        {
+                            "name": "Gemini Models",
+                            "description": "Models within this group: Gemini 4 Neon, Gemini 4 Carbon",
+                            "buckets": [
+                                {"id": "gemini-weekly", "window": "weekly", "remaining_fraction": 0.8114, "reset_time": "2026-12-08T07:53:36Z"},
+                                {"id": "gemini-5h", "window": "5h", "remaining_fraction": 0.9809, "reset_time": "2026-12-02T08:50:30Z"}
+                            ]
+                        },
+                        {
+                            "name": "Claude and GPT models",
+                            "description": "Models within this group: Claude Opus 5.5, Claude Sonnet 5.5",
+                            "buckets": [
+                                {"id": "3p-weekly", "window": "weekly", "remaining_fraction": 1, "reset_time": "1970-01-01T00:00:00Z"},
+                                {"id": "3p-5h", "window": "5h", "remaining_fraction": 1, "reset_time": "1970-01-01T00:00:00Z"}
+                            ]
+                        }
                     ]
                 }
             }
         }
         """.utf8)
         let metrics = try #require(AntigravityUsageMapper.cliUsageMetrics(json))
-        #expect(metrics.map(\.id) == ["session", "weekly", "claude", "claude-weekly"])
+        #expect(metrics.map(\.id) == [
+            "session", "weekly", "claude", "claude-weekly",
+            "models-gemini", "models-claude-gpt",
+        ])
+        #expect(metrics.map(\.title) == [
+            "Gemini 5h", "Gemini Weekly", "Claude & GPT 5h", "Claude & GPT Weekly",
+            "Gemini Models", "Claude & GPT Models",
+        ])
         guard case let .progress(sessionUsed, _, _, sessionReset, _) = metrics[0].value,
               case let .progress(weeklyUsed, _, _, _, _) = metrics[1].value,
               case let .progress(claudeUsed, _, _, claudeReset, _) = metrics[2].value,
-              case let .progress(_, _, _, claudeWeeklyReset, _) = metrics[3].value
+              case let .progress(_, _, _, claudeWeeklyReset, _) = metrics[3].value,
+              case let .text(geminiModels) = metrics[4].value,
+              case let .text(thirdPartyModels) = metrics[5].value
         else {
-            Issue.record("expected progress metrics")
+            Issue.record("expected progress and model text metrics")
             return
         }
         #expect(sessionUsed == 2)
@@ -211,9 +229,110 @@ struct AntigravityUsageMapperTests {
         #expect(claudeUsed == 0)
         #expect(claudeReset == nil)
         #expect(claudeWeeklyReset == nil)
+        #expect(metrics[4].section == .perModel)
+        #expect(geminiModels == "Gemini 4 Neon, Gemini 4 Carbon")
+        #expect(metrics[5].section == .perModel)
+        #expect(thirdPartyModels == "Claude Opus 5.5, Claude Sonnet 5.5")
     }
 
-    @Test("agy -p /usage JSON rejects non-SUCCESS status")
+    @Test("agy usage JSON surfaces additional groups and buckets dynamically")
+    func cliUsageDynamicBuckets() throws {
+        let json = Data("""
+        {
+            "status": "SUCCESS",
+            "command": {
+                "name": "usage",
+                "data": {
+                    "groups": [
+                        {
+                            "name": "Gemini Models",
+                            "buckets": [
+                                {"id": "gemini-5h", "window": "5h", "remaining_fraction": 0.9}
+                            ]
+                        },
+                        {
+                            "name": "Image Models",
+                            "description": "Models within this group: Imagen 4",
+                            "buckets": [
+                                {"id": "image-weekly", "name": "Weekly Limit Remaining", "window": "weekly", "remaining_fraction": 0.5},
+                                {"id": "image-5h", "name": "Five Hour Limit Remaining", "window": "5h", "remaining_fraction": 0.8},
+                                {"id": "image-daily", "name": "Daily Limit Remaining", "window": "daily", "remaining_fraction": 0.7}
+                            ]
+                        },
+                        {
+                            "name": "Empty Group",
+                            "description": "Models within this group: Unused Model",
+                            "buckets": []
+                        }
+                    ]
+                }
+            }
+        }
+        """.utf8)
+        let metrics = try #require(AntigravityUsageMapper.cliUsageMetrics(json))
+        #expect(metrics.map(\.id) == [
+            "session", "bucket-image-5h", "bucket-image-weekly", "bucket-image-daily", "models-image",
+        ])
+        #expect(metrics.map(\.title) == [
+            "Gemini 5h", "Image 5h", "Image Weekly", "Image — Daily", "Image Models",
+        ])
+        guard case let .progress(image5hUsed, _, _, _, image5hWindow) = metrics[1].value,
+              case let .progress(imageWeeklyUsed, _, _, _, imageWeeklyWindow) = metrics[2].value,
+              case let .progress(imageDailyUsed, _, _, _, imageDailyWindow) = metrics[3].value,
+              case let .text(imageModels) = metrics[4].value
+        else {
+            Issue.record("expected dynamic bucket progress and model metrics")
+            return
+        }
+        #expect(image5hUsed == 20)
+        #expect(image5hWindow == 18_000)
+        #expect(imageWeeklyUsed == 50)
+        #expect(imageWeeklyWindow == 604_800)
+        #expect(imageDailyUsed == 30)
+        #expect(imageDailyWindow == nil)
+        #expect(imageModels == "Imagen 4")
+    }
+
+    @Test("agy usage labels translate in Simplified Chinese")
+    func cliUsageChineseLabels() throws {
+        let json = Data("""
+        {
+            "status": "SUCCESS",
+            "command": {
+                "name": "usage",
+                "data": {
+                    "groups": [
+                        {
+                            "name": "Gemini Models",
+                            "description": "Models within this group: Gemini 4 Neon",
+                            "buckets": [
+                                {"id": "gemini-5h", "window": "5h", "remaining_fraction": 0.9},
+                                {"id": "gemini-weekly", "window": "weekly", "remaining_fraction": 0.6}
+                            ]
+                        },
+                        {
+                            "name": "Claude and GPT models",
+                            "description": "Models within this group: Claude Opus 5.5",
+                            "buckets": [
+                                {"id": "3p-5h", "window": "5h", "remaining_fraction": 1.0},
+                                {"id": "3p-weekly", "window": "weekly", "remaining_fraction": 1.0}
+                            ]
+                        }
+                    ]
+                }
+            }
+        }
+        """.utf8)
+        let metrics = try PrismLocalization.$language.withValue("zh-Hans") {
+            try #require(AntigravityUsageMapper.cliUsageMetrics(json))
+        }
+        #expect(metrics.map(\.title) == [
+            "Gemini 5 小时", "Gemini 每周", "Claude & GPT 5 小时", "Claude & GPT 每周",
+            "Gemini 模型", "Claude & GPT 模型",
+        ])
+    }
+
+    @Test("agy usage JSON rejects non-SUCCESS status")
     func cliUsageNonSuccess() {
         let json = Data(#"{"status":"ERROR","command":{"name":"usage","data":{"groups":[]}}}"#.utf8)
         #expect(AntigravityUsageMapper.cliUsageMetrics(json) == nil)
@@ -387,7 +506,7 @@ struct AntigravityProviderTests {
         }
         #expect(report.plan == "Pro")
         #expect(report.accountLabel == "dev@example.com")
-        #expect(report.metrics.map(\.title) == ["Session"])
+        #expect(report.metrics.map(\.title) == ["Gemini 5h"])
     }
 
     @Test("the desktop language server sends its real csrf token")
@@ -419,7 +538,7 @@ struct AntigravityProviderTests {
             return
         }
         #expect(report.plan == "Pro")
-        #expect(report.metrics.map(\.title) == ["Session"])
+        #expect(report.metrics.map(\.title) == ["Gemini 5h"])
     }
 
     @Test("an install without a running server stays enabled but reports not-running")
@@ -510,7 +629,7 @@ struct AntigravityProviderTests {
             Issue.record("expected success, got \(result)")
             return
         }
-        #expect(report.metrics.map(\.title) == ["Session"])
+        #expect(report.metrics.map(\.title) == ["Gemini 5h"])
     }
 
     @Test("endpoints answering with unusable data are an invalid response")
@@ -528,9 +647,9 @@ struct AntigravityProviderTests {
         }
     }
 
-    // MARK: - CLI fallback (`agy -p /usage`)
+    // MARK: - CLI fallback (`agy usage --json`)
 
-    @Test("a dead local API falls back to `agy -p /usage --output-format json`")
+    @Test("a dead local API falls back to `agy usage --json`")
     func cliFallback() async {
         let cliJSON = """
         {"status":"SUCCESS","command":{"name":"usage","data":{"groups":[
@@ -556,11 +675,43 @@ struct AntigravityProviderTests {
             return
         }
         #expect(runner.cliExecutable == "/mock/bin/agy")
-        #expect(runner.cliArguments.prefix(4) == ["-p", "/usage", "--output-format", "json"])
-        #expect(report.metrics.map(\.title) == ["Session", "Weekly", "Claude", "Claude Weekly"])
+        #expect(runner.cliInvocations == [["usage", "--json"]])
+        #expect(report.metrics.map(\.title) == ["Gemini 5h", "Gemini Weekly", "Claude & GPT 5h", "Claude & GPT Weekly"])
     }
 
-    @Test("a CSRF-gated agy still falls back to `agy -p /usage`")
+    @Test("an older agy without the `usage` subcommand falls back to `agy -p /usage`")
+    func cliLegacyPrintFallback() async {
+        let cliJSON = """
+        {"status":"SUCCESS","command":{"name":"usage","data":{"groups":[
+            {"buckets":[{"id":"gemini-5h","remaining_fraction":0.75}]}
+        ]}}}
+        """
+        let runner = CLIFallbackRunner(psOutput: "") { arguments in
+            if arguments.first == "usage" {
+                return AntigravityProcessResult(
+                    exitCode: 2,
+                    stdout: "",
+                    stderr: #"Error: unexpected argument "usage"."#)
+            }
+            return AntigravityProcessResult(exitCode: 0, stdout: cliJSON)
+        }
+        let provider = Self.makeProvider(
+            cliAvailable: true,
+            runner: runner,
+            ls: StubHTTPClient { _ in throw AgentUsageClientError.transport })
+
+        let result = await provider.fetchUsage()
+        guard case let .success(report) = result else {
+            Issue.record("expected success, got \(result)")
+            return
+        }
+        #expect(runner.cliInvocations.count == 2)
+        #expect(runner.cliInvocations[0] == ["usage", "--json"])
+        #expect(runner.cliInvocations[1].prefix(4) == ["-p", "/usage", "--output-format", "json"])
+        #expect(report.metrics.map(\.title) == ["Gemini 5h"])
+    }
+
+    @Test("a CSRF-gated agy still falls back to `agy usage --json`")
     func csrfGatedFallsBack() async {
         let cliJSON = """
         {"status":"SUCCESS","command":{"name":"usage","data":{"groups":[
@@ -579,10 +730,10 @@ struct AntigravityProviderTests {
             Issue.record("expected success, got \(result)")
             return
         }
-        #expect(report.metrics.map(\.title) == ["Claude Weekly"])
+        #expect(report.metrics.map(\.title) == ["Claude & GPT Weekly"])
     }
 
-    @Test("an auth failure from `agy -p /usage` surfaces as authExpired")
+    @Test("an auth failure from `agy usage --json` surfaces as authExpired without retrying")
     func cliUnauthorized() async {
         let runner = CLIFallbackRunner(
             psOutput: "",
@@ -596,12 +747,13 @@ struct AntigravityProviderTests {
             Issue.record("expected a failure")
             return
         }
+        #expect(runner.cliInvocations.count == 1)
         if case .authExpired = failure {} else {
             Issue.record("expected authExpired, got \(failure)")
         }
     }
 
-    @Test("an auth failure on stderr from `agy -p /usage` surfaces as authExpired")
+    @Test("an auth failure on stderr from `agy usage --json` surfaces as authExpired")
     func cliUnauthorizedStderr() async {
         let runner = CLIFallbackRunner(
             psOutput: "",
@@ -621,7 +773,7 @@ struct AntigravityProviderTests {
         }
     }
 
-    @Test("a JSON error response with auth text from `agy -p /usage` surfaces as authExpired")
+    @Test("a JSON error response with auth text from `agy usage --json` surfaces as authExpired")
     func cliUnauthorizedJSON() async {
         let runner = CLIFallbackRunner(
             psOutput: "",
@@ -641,7 +793,7 @@ struct AntigravityProviderTests {
         }
     }
 
-    @Test("a non-zero exit from `agy -p /usage` without auth error surfaces as network failure")
+    @Test("a non-zero exit from `agy usage --json` without auth error surfaces as network failure without retrying")
     func cliNetworkFailure() async {
         let runner = CLIFallbackRunner(
             psOutput: "",
@@ -655,12 +807,13 @@ struct AntigravityProviderTests {
             Issue.record("expected a failure")
             return
         }
+        #expect(runner.cliInvocations.count == 1)
         if case .network = failure {} else {
             Issue.record("expected network, got \(failure)")
         }
     }
 
-    @Test("unparseable JSON from `agy -p /usage` surfaces as invalidResponse")
+    @Test("unparseable JSON from `agy usage --json` surfaces as invalidResponse")
     func cliInvalidResponse() async {
         let runner = CLIFallbackRunner(
             psOutput: "",
@@ -704,26 +857,31 @@ struct AntigravityProviderTests {
 
 private final class CLIFallbackRunner: AntigravityProcessRunning, @unchecked Sendable {
     private let base: StubAntigravityRunner
-    private let cliResult: AntigravityProcessResult
+    private let handler: @Sendable ([String]) -> AntigravityProcessResult
     private let lock = NSLock()
     private var recordedExecutable: String?
-    private var recordedArguments: [String] = []
+    private var recordedInvocations: [[String]] = []
 
     init(psOutput: String, cliResult: AntigravityProcessResult) {
         self.base = StubAntigravityRunner(psOutput: psOutput)
-        self.cliResult = cliResult
+        self.handler = { _ in cliResult }
+    }
+
+    init(psOutput: String, handler: @escaping @Sendable ([String]) -> AntigravityProcessResult) {
+        self.base = StubAntigravityRunner(psOutput: psOutput)
+        self.handler = handler
     }
 
     var cliExecutable: String? { lock.withLock { recordedExecutable } }
-    var cliArguments: [String] { lock.withLock { recordedArguments } }
+    var cliInvocations: [[String]] { lock.withLock { recordedInvocations } }
 
     func run(executable: String, arguments: [String], timeout: TimeInterval) throws -> AntigravityProcessResult {
         if executable == "/mock/bin/agy" {
             lock.withLock {
                 recordedExecutable = executable
-                recordedArguments = arguments
+                recordedInvocations.append(arguments)
             }
-            return cliResult
+            return handler(arguments)
         }
         return try base.run(executable: executable, arguments: arguments, timeout: timeout)
     }
