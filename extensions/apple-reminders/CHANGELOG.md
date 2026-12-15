@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- Ships the app’s icon with the extension, so it looks the same in the Gallery, root search, and Settings.
+
 ## 1.0.1
 
 - Declares the Reminders access it uses through Prism, so the Gallery and the install sheet show it.

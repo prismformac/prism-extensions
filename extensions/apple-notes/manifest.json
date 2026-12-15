@@ -2,10 +2,10 @@
   "protocol": 1,
   "id": "prism.apple-notes",
   "name": "Apple Notes",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "author": "Prism",
   "description": "Search your Apple Notes by title, folder, content, tags, or pinyin, and open them in Notes.",
-  "icon": { "symbol": "note.text", "tint": "gold", "app": "com.apple.Notes" },
+  "icon": { "symbol": "note.text", "tint": "gold", "app": "com.apple.Notes", "artwork": "icons/apple-notes.png" },
   "executable": ".build/release/AppleNotes",
   "commands": [
     { "id": "search-notes", "title": "Search Notes", "subtitle": "Apple Notes", "mode": "list", "keywords": ["notes", "apple notes", "find note", "memo", "备忘录", "笔记"], "searchesApp": "com.apple.Notes" }

@@ -2,10 +2,10 @@
   "protocol": 1,
   "id": "prism.screen-sharing",
   "name": "Screen Sharing",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Prism",
   "description": "Connect to Macs on your local network or saved hosts using macOS Screen Sharing.",
-  "icon": { "symbol": "rectangle.inset.filled.and.person.filled", "tint": "blue", "app": "com.apple.ScreenSharing" },
+  "icon": { "symbol": "rectangle.inset.filled.and.person.filled", "tint": "blue", "app": "com.apple.ScreenSharing", "artwork": "icons/screen-sharing.png" },
   "executable": ".build/release/ScreenSharing",
   "commands": [
     {

@@ -99,8 +99,9 @@ struct AppleNotes: PrismExtension {
     // MARK: - Items
 
     static var searchPlaceholder: String { localized("Search notes by title, folder, content, or tags…") }
-    /// Notes' own icon; the gold tile where Notes is missing.
-    static let noteIcon = ExtensionIcon(symbol: "note.text", tint: "gold", app: "com.apple.Notes")
+    /// Notes' icon, shipped with the extension; an older Prism draws the
+    /// installed app's icon, or the gold tile without it.
+    static let noteIcon = ExtensionIcon(symbol: "note.text", tint: "gold", app: "com.apple.Notes", artwork: "icons/apple-notes.png")
 
     /// Headings appear only when pinned notes are listed, to set them apart;
     /// otherwise a lone "Notes" heading would repeat the scope's own title.

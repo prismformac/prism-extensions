@@ -2,11 +2,11 @@
   "protocol": 1,
   "id": "prism.apple-reminders",
   "name": "Reminders",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": "Prism",
   "description": "Search, complete, organize, and quick-add Reminders from the launcher.",
   "minPrism": "0.12.1",
-  "icon": { "symbol": "checklist", "tint": "orange", "app": "com.apple.reminders" },
+  "icon": { "symbol": "checklist", "tint": "orange", "app": "com.apple.reminders", "artwork": "icons/apple-reminders.png" },
   "executable": ".build/release/AppleReminders",
   "commands": [
     {

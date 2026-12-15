@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- Ships the app’s icon with the extension, so it looks the same in the Gallery, root search, and Settings.
+
 ## 1.0.0
 
 - Connect to Macs discovered automatically on the local network via Bonjour (`_rfb._tcp.`), with instant cached loading and background refresh.

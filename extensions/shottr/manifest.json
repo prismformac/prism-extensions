@@ -2,11 +2,11 @@
   "protocol": 1,
   "id": "prism.shottr",
   "name": "Shottr",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Prism",
   "description": "Take screenshots, scrolling captures, and OCR text captures with Shottr, right from Prism or Shottr’s own row.",
   "minPrism": "0.3.0",
-  "icon": { "symbol": "camera.viewfinder", "tint": "orange", "app": "cc.ffitch.shottr" },
+  "icon": { "symbol": "camera.viewfinder", "tint": "orange", "app": "cc.ffitch.shottr", "artwork": "icons/shottr.png" },
   "executable": ".build/release/Shottr",
   "commands": [
     {

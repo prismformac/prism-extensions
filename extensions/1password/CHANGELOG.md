@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- The app’s icon now shows in the Gallery, root search, and Settings even when the app is not installed.
+
 ## 1.2.0
 
 - In Simplified or Traditional Chinese, filters, categories, actions, setup

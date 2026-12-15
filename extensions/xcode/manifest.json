@@ -2,10 +2,10 @@
   "protocol": 1,
   "id": "prism.xcode",
   "name": "Xcode",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Prism",
   "description": "Quickly open your recently used Xcode projects, workspaces, Swift packages, and playgrounds.",
-  "icon": { "symbol": "hammer.fill", "tint": "blue", "app": "com.apple.dt.Xcode" },
+  "icon": { "symbol": "hammer.fill", "tint": "blue", "app": "com.apple.dt.Xcode", "artwork": "icons/xcode.png" },
   "executable": ".build/release/Xcode",
   "commands": [
     {

@@ -251,6 +251,7 @@ struct BearTests {
         #expect(items[0].id == id)
         #expect(items[0].title == "Plan Next Quarter")
         #expect(items[0].icon?.app == "net.shinyfrog.bear")
+        #expect(items[0].icon?.artwork == "icons/bear.png")
         #expect(items[0].subtitle == "\(time(30)) first line second line")
         #expect(items[0].accessories[0] == ExtensionListAccessory(text: "#ideas", tint: "gray", help: "#ideas #work", style: .tag))
         #expect(items[0].accessories[1].symbol == "circle")

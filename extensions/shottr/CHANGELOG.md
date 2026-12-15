@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- The app’s icon now shows in the Gallery, root search, and Settings even when the app is not installed.
+
 ## 1.0.0
 
 - Added **Shottr Actions**, a searchable list of all 14 Shottr URL-scheme actions that also opens with Tab from Shottr’s own row in root search.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1
+
+- Ships the app’s icon with the extension, so it looks the same in the Gallery, root search, and Settings.
+
 ## 1.3.0
 
 - A row's second line starts with when the note last changed (the time

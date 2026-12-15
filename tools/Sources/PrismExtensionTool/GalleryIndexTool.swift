@@ -50,6 +50,7 @@ enum GalleryIndexTool {
         let data = try Data(contentsOf: package)
         let manifest = try packagedManifest(package)
         let iconImage = try manifest.icon.image.map { try packagedIcon($0, in: package) }
+        let artworkImage = try manifest.icon.artwork.map { try packagedIcon($0, in: package) }
         var index = (try? ExtensionWire.decode(ExtensionGalleryIndex.self, from: Data(contentsOf: indexURL)))
             ?? ExtensionGalleryIndex(generatedAt: Date(), extensions: [])
         if let existing = index.entry(for: manifest.id),
@@ -60,7 +61,8 @@ enum GalleryIndexTool {
         let entry = ExtensionGalleryEntry(
             manifest: manifest,
             package: ExtensionGalleryPackage(url: url, sha256: ExtensionGallerySigning.sha256(data), size: data.count),
-            publishedAt: Date(), sourceURL: source, releaseNotes: notes, iconImage: iconImage
+            publishedAt: Date(), sourceURL: source, releaseNotes: notes, iconImage: iconImage,
+            artworkImage: artworkImage
         )
         index.extensions.removeAll { $0.id == manifest.id }
         index.extensions.append(entry)
@@ -94,8 +96,8 @@ enum GalleryIndexTool {
     /// Prism draws images up to this size; a larger one falls back to the symbol.
     static let maximumIconSize = 512 * 1024
 
-    /// The icon image the manifest names, carried in the index so Prism can
-    /// draw the extension's mark before it is installed. The package is
+    /// The icon image or artwork the manifest names, carried in the index so
+    /// Prism can draw the extension's icon before it is installed. The package is
     /// unpacked so the path is read literally, never as an unzip pattern.
     static func packagedIcon(_ path: String, in package: URL) throws -> Data {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("prism-icon-\(UUID().uuidString)")

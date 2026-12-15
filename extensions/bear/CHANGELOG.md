@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- The app’s icon now shows in the Gallery, root search, and Settings even when the app is not installed.
+
 ## 1.0.0
 
 - **Search Bear Notes**: search notes by title, tags, content, or pinyin, filter by Pinned, Todo, Untagged, Locked, or Archived (⌘P), preview Markdown in the detail pane, create a note when nothing matches, and open, copy, archive, or trash notes in Bear.
