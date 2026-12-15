@@ -111,7 +111,10 @@ Prism aims for Apple's taste: plain words, title case for commands and
 actions, sentence case for captions, curly quotes and ellipses (`…`). No fake
 or placeholder data in lists or widgets; show real data, an honest empty
 state, or a loading row. Pick SF Symbols and tints from the README's list;
-brand marks go in `icons/` as small SVGs with their license. For Chinese
+brand marks (`image`) go in `icons/` as small SVGs with their license. An
+extension for an app ships that app's own icon as `artwork` in `icons/`, a
+512 × 512 PNG taken from the app as macOS draws it; it identifies the app and
+needs no license file. For Chinese
 content, add pinyin keywords so Latin typing finds it (`PinyinKeywords` in
 Apple Notes).
 
