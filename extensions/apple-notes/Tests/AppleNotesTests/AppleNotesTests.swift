@@ -174,6 +174,7 @@ struct AppleNotesTests {
 
         #expect(items[0].id == id)
         #expect(items[0].icon?.app == "com.apple.Notes")
+        #expect(items[0].icon?.artwork == "icons/apple-notes.png")
         #expect(items[0].subtitle == "\(time(3)) Work first line second line")
         #expect(items[0].accessories.map(\.symbol) == ["lock.fill", "circle"])
         // Without text after the title, the date and folder still fill the line.

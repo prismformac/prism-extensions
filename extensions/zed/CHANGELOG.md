@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- The app’s icon now shows in the Gallery, root search, and Settings even when the app is not installed.
+
 ## 1.0.0
 
 - List recently used Zed folders, multi-folder workspaces, files, and remote SSH or container workspaces, sorted newest first, with the current Git branch shown for local repositories.

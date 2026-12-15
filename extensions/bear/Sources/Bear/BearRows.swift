@@ -6,8 +6,9 @@ import PrismExtensionKit
 enum BearRows {
     typealias ActionID = Bear.ActionID
 
-    /// Bear's own icon; a red note tile where Bear is not installed.
-    static let noteIcon = ExtensionIcon(symbol: "note.text", tint: "red", app: "net.shinyfrog.bear")
+    /// Bear's icon, shipped with the extension; an older Prism draws the
+    /// installed app's icon, or a red note tile without it.
+    static let noteIcon = ExtensionIcon(symbol: "note.text", tint: "red", app: "net.shinyfrog.bear", artwork: "icons/bear.png")
 
     static var notesSearchPlaceholder: String {
         localized("Search notes by title, content, or tags…")

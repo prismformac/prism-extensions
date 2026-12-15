@@ -2,11 +2,11 @@
   "protocol": 1,
   "id": "prism.1password",
   "name": "1Password",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "author": "Prism",
   "description": "Search your 1Password items, paste passwords and one-time passwords, and generate new passwords, through the 1Password CLI.",
   "minPrism": "0.1.1",
-  "icon": { "symbol": "key.fill", "tint": "blue", "app": "com.1password.1password" },
+  "icon": { "symbol": "key.fill", "tint": "blue", "app": "com.1password.1password", "artwork": "icons/1password.png" },
   "executable": ".build/release/OnePassword",
   "commands": [
     { "id": "search", "title": "Search 1Password", "subtitle": "1Password", "mode": "list", "keywords": ["1password", "one password", "onepassword", "password", "passwords", "login", "logins", "vault", "otp", "totp", "one-time password", "密码", "mima"], "searchesApp": "com.1password.1password" },

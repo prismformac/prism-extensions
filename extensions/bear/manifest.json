@@ -2,10 +2,10 @@
   "protocol": 1,
   "id": "prism.bear",
   "name": "Bear",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Prism",
   "description": "Search your Bear notes and tags by title, content, tags, or pinyin, preview Markdown, and open them in Bear.",
-  "icon": { "symbol": "note.text", "tint": "red", "app": "net.shinyfrog.bear" },
+  "icon": { "symbol": "note.text", "tint": "red", "app": "net.shinyfrog.bear", "artwork": "icons/bear.png" },
   "executable": ".build/release/Bear",
   "commands": [
     {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- The app’s icon now shows in the Gallery, root search, and Settings even when the app is not installed.
+
 ## 1.0.0
 
 - List Antigravity projects and recently connected remote SSH hosts, sorted by recent conversation activity, with multi-folder badges and the current Git branch shown for local repositories.

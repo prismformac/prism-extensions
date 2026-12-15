@@ -2,10 +2,10 @@
   "protocol": 1,
   "id": "prism.zed",
   "name": "Zed",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Prism",
   "description": "Quickly open your recently used Zed projects, multi-folder workspaces, and remote SSH workspaces.",
-  "icon": { "symbol": "chevron.left.forwardslash.chevron.right", "tint": "blue", "app": "dev.zed.Zed" },
+  "icon": { "symbol": "chevron.left.forwardslash.chevron.right", "tint": "blue", "app": "dev.zed.Zed", "artwork": "icons/zed.png" },
   "executable": ".build/release/Zed",
   "commands": [
     {

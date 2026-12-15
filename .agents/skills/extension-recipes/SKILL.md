@@ -138,8 +138,11 @@ Example: `extensions/caffeinate`, `templates/swift`.
 
 ## Icons
 
-`ExtensionIcon` takes `symbol`, `tint`, `image`, `app`, and `style`. `app` shows an installed app's
-icon (Apple Notes rows); `image` an SVG under `icons/` (GitHub's Octicons,
+`ExtensionIcon` takes `symbol`, `tint`, `artwork`, `app`, `image`, and
+`style`. An extension for an app ships that app's icon as `artwork`, a 512 ×
+512 PNG on an app icon's canvas under `icons/` (Bear, Things), so it draws
+whether or not the app is installed; keep `app` beside it only for Prism
+versions that predate `artwork` (Kit 0.17.0). `image` is an SVG under `icons/` (GitHub's Octicons,
 Agent Usage's provider marks), with its license file beside it; `style:
 .glyph` colors a row's icon by meaning (pull request state); `.tile` puts a
 brand mark on a tile for the extension's own icon.

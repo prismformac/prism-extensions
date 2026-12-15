@@ -2,11 +2,11 @@
   "protocol": 1,
   "id": "prism.things",
   "name": "Things",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Prism",
   "description": "Search, complete, organize, and quick-add Things to-dos from the launcher.",
   "minPrism": "0.12.1",
-  "icon": { "symbol": "checkmark.circle", "tint": "blue", "app": "com.culturedcode.ThingsMac" },
+  "icon": { "symbol": "checkmark.circle", "tint": "blue", "app": "com.culturedcode.ThingsMac", "artwork": "icons/things.png" },
   "executable": ".build/release/Things",
   "commands": [
     {

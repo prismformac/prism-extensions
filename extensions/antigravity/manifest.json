@@ -2,10 +2,10 @@
   "protocol": 1,
   "id": "prism.antigravity",
   "name": "Antigravity",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Prism",
   "description": "Quickly browse and open your Antigravity projects and remote SSH hosts.",
-  "icon": { "symbol": "sparkles", "tint": "blue", "app": "com.google.antigravity" },
+  "icon": { "symbol": "sparkles", "tint": "blue", "app": "com.google.antigravity", "artwork": "icons/antigravity.png" },
   "executable": ".build/release/Antigravity",
   "commands": [
     {

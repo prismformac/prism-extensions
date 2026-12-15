@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- The app’s icon now shows in the Gallery, root search, and Settings even when the app is not installed.
+
 ## 1.0.0
 
 - **Recent Projects**: browse and open recently used Xcode projects, workspaces, Swift packages, and playgrounds from Prism or by pressing Tab on Xcode’s row.
