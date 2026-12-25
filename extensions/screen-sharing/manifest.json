@@ -2,7 +2,7 @@
   "protocol": 1,
   "id": "prism.screen-sharing",
   "name": "Screen Sharing",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "author": "Prism",
   "description": "Connect to Macs on your local network or saved hosts using macOS Screen Sharing.",
   "icon": { "symbol": "rectangle.inset.filled.and.person.filled", "tint": "blue", "app": "com.apple.ScreenSharing", "artwork": "icons/screen-sharing.png" },
@@ -59,6 +59,23 @@
         "savedHosts": {
           "title": "已儲存的主機",
           "caption": "一律列出的額外主機，以逗號或換行分隔（例如：Mac Studio = mac-studio.local, 100.64.0.12:5900）。"
+        }
+      }
+    },
+    "ja": {
+      "name": "画面共有",
+      "description": "macOSの画面共有を使って、ローカルネットワーク上のMacや保存済みのホストに接続します。",
+      "commands": {
+        "connections": {
+          "title": "画面共有先を検索",
+          "subtitle": "画面共有",
+          "keywords": ["画面共有", "リモートデスクトップ", "リモート操作", "ローカルネットワーク", "Macに接続", "がめんきょうゆう", "gamenkyoyu", "rimoto"]
+        }
+      },
+      "preferences": {
+        "savedHosts": {
+          "title": "保存済みのホスト",
+          "caption": "常にリストに表示するホストを、カンマまたは改行で区切って入力します（例: Mac Studio = mac-studio.local, 100.64.0.12:5900）。"
         }
       }
     }

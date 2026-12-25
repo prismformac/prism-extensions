@@ -132,6 +132,22 @@ struct AgentUsageExtensionTests {
         }
     }
 
+    @Test("in Japanese the list, actions, badges, and durations are Japanese")
+    func japanese() async throws {
+        let fixture = try await AgentUsageFixture(language: "ja")
+        _ = try await fixture.prism.list("usage")
+        await fixture.settle()
+        let list = try await fixture.prism.list("usage")
+        #expect(list.searchPlaceholder == "エージェントを絞り込む…")
+        #expect(list.items[0].actions.map(\.title) == ["更新", "使用量の概要をコピー"])
+        #expect(list.items[0].detail?.sections.first?.rows.first?.value == "残り58%")
+        #expect(try await fixture.prism.preferenceItems("agents").first?.badge == "設定済み")
+        PrismLocalization.$language.withValue("ja") {
+            #expect(AgentUsageFormat.resetText(resetsAt: Date(timeIntervalSince1970: 200_000), now: Date(timeIntervalSince1970: 0))
+                == "2日7時間33分後にリセット")
+        }
+    }
+
     @Test("the remaining switch flips list and detail text")
     func showsRemaining() async throws {
         let fixture = try await AgentUsageFixture(preferences: ["showsRemaining": .bool(false)])

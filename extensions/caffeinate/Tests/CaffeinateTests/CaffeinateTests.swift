@@ -163,6 +163,18 @@ struct CaffeinateTests {
         #expect(try await prism.run("decaffeinate") == .completed(message: "咖啡早就放下了。", restoreFocus: true))
     }
 
+    @Test("Japanese keeps the coffee joke")
+    func japanese() async throws {
+        let prism = try await host(FakeProcesses(running: true), language: "ja")
+        #expect(try await prism.status("caffeinate-status")?.text == "目が冴えています")
+        guard case let .toggleCard(card) = try await prism.widget("toggle") else {
+            Issue.record("The widget is a toggle card")
+            return
+        }
+        #expect(card.title == "スリープ防止" && card.status == "オン" && card.help == "コーヒーを片付ける")
+        #expect(try await prism.run("decaffeinate") == .completed(message: "コーヒーを片付けました。Macは眠れます。", restoreFocus: true))
+    }
+
     @Test("the system inspector finds nothing for an executable no one runs")
     func inspector() {
         let inspector = ProcessInspector(executableURL: URL(fileURLWithPath: "/usr/bin/true-not-running-\(UUID())"))

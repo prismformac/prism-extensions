@@ -430,6 +430,17 @@ struct LanguageTests {
         #expect(empty.items.map(\.title) == ["Visa"])
         #expect(try await prism.list(OnePassword.CommandID.search, filter: "category:DOCUMENT").emptyMessage?.title == "沒有文件")
     }
+
+    @Test("Japanese uses 1Password's own words")
+    func japanese() async throws {
+        let prism = try await host(Fixture.cli(), language: "ja")
+        let list = try await prism.list(OnePassword.CommandID.search)
+        #expect(list.filters.prefix(3).map(\.title) == ["すべてのアイテム", "お気に入り", "ログイン"])
+        let empty = try await prism.list(OnePassword.CommandID.search, filter: "category:SSH_KEY")
+        #expect(empty.emptyMessage?.title == "SSHキーはありません")
+        let generated = try await prism.list(OnePassword.CommandID.generate)
+        #expect(generated.items.first?.subtitle == "20文字、英字と数字と記号")
+    }
 }
 
 @Suite("Running op")

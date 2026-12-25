@@ -301,4 +301,14 @@ struct ColorPickerTests {
         #expect(empty.filters.map(\.title) == ["最愛"])
         #expect(empty.emptyMessage?.title == "沒有最愛")
     }
+
+    @Test("in Japanese, sections, actions, and messages are Japanese; CSS names and formats stay")
+    func japanese() async throws {
+        let clipboard = FakeClipboard()
+        let prism = try await makeHost(picking: [hex("#FF6040")], clipboard: clipboard, language: "ja")
+        #expect(try await prism.run(CommandID.pick) == .hud(message: "#FF6040をコピーしました"))
+        let row = try #require(try await prism.list(CommandID.colors).items.first)
+        #expect(row.section == "最近使った色" && row.subtitle == "Tomatoに近い色")
+        #expect(row.actions.first?.title == "HEXをコピー")
+    }
 }

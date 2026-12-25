@@ -671,4 +671,27 @@ struct AntigravityTests {
         #expect(hantList.emptyMessage?.title == "沒有最近的專案")
         #expect(hantList.filters.map(\.title) == ["全部專案", "本機", "遠端"])
     }
+
+    @Test("Localizes list UI in Japanese")
+    func localizesJapaneseStrings() async throws {
+        let missing = FileManager.default.temporaryDirectory
+            .appendingPathComponent("antigravity-l10n-\(UUID().uuidString)")
+        let store = AntigravityWorkspaceStore(
+            homeDirectory: "/Users/alice",
+            projectsDirectoryOverride: missing.appendingPathComponent("projects"),
+            conversationsDBURLOverride: missing.appendingPathComponent("conversation_summaries.db"),
+            appStorageURLOverride: missing.appendingPathComponent("app_storage.json"),
+            sshWindowsURLOverride: missing.appendingPathComponent("ssh_windows.json"),
+            fileExists: { _ in false }
+        )
+        let prism = try await PrismTestHost(
+            Antigravity(store: store, launcher: FakeAntigravityLauncher(), now: { fixedDate(2026, 11, 24) }),
+            extensionID: "prism.antigravity",
+            language: "ja"
+        )
+        let list = try await prism.list("recent-projects")
+        #expect(list.searchPlaceholder == "Antigravityのプロジェクトを検索…")
+        #expect(list.emptyMessage?.title == "最近使ったプロジェクトはありません")
+        #expect(list.filters.map(\.title) == ["すべてのプロジェクト", "ローカル", "リモート"])
+    }
 }

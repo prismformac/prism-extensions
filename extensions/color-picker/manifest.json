@@ -2,7 +2,7 @@
   "protocol": 1,
   "id": "prism.color-picker",
   "name": "Color Picker",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "author": "Prism",
   "description": "Pick colors anywhere on screen, keep them, and copy them as HEX, RGB, HSL, OKLCH, LCH, Display P3, or SwiftUI.",
   "icon": { "symbol": "eyedropper", "tint": "pink" },
@@ -38,6 +38,18 @@
       },
       "preferences": {
         "formats": {"title": "格式", "caption": "拖移以重新排序。「挑選顏色」拷貝第一個已開啟的格式；已儲存的顏色提供所有已開啟的格式。"}
+      }
+    },
+    "ja": {
+      "name": "カラーピッカー",
+      "description": "画面上のどこからでも色を取得して保存し、HEX、RGB、HSL、OKLCH、LCH、Display P3、SwiftUIの形式でコピーできます。",
+      "commands": {
+        "pick-color": {"title": "色を取得", "keywords": ["カラーピッカー", "スポイト", "画面の色", "色を選ぶ", "いろをしゅとく", "iro", "supoito"]},
+        "colors": {"title": "カラー", "subtitle": "カラーピッカー", "keywords": ["保存した色", "お気に入りの色", "履歴", "パレット", "色", "いろ", "kara", "iro"]},
+        "convert-color": {"title": "色を変換", "subtitle": "カラーピッカー", "keywords": ["カラー変換", "色の名前", "カラーコード", "いろをへんかん", "iro", "henkan"]}
+      },
+      "preferences": {
+        "formats": {"title": "形式", "caption": "ドラッグして並べ替えます。「色を取得」はオンになっている最初の形式でコピーし、保存した色ではオンになっているすべての形式を選べます。"}
       }
     }
   }

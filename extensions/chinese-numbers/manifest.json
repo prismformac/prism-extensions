@@ -2,7 +2,7 @@
   "protocol": 1,
   "id": "prism.chinese-numbers",
   "name": "Chinese Numbers",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "author": "Prism",
   "description": "Write numbers in Chinese, in lowercase, uppercase, or as an amount in words, and read Chinese numbers back as digits.",
   "icon": { "symbol": "textformat.123", "tint": "red" },
@@ -30,6 +30,13 @@
       "description": "把數字寫成中文小寫、大寫或金額大寫，也能把中文數字轉回阿拉伯數字。",
       "commands": {
         "convert": {"title": "轉換為中文數字", "subtitle": "中文數字", "keywords": ["中文數字", "數字", "大寫", "小寫", "金額", "大寫金額", "阿拉伯數字", "zhuanhuanweizhongwenshuzi", "zhwzwsz"]}
+      }
+    },
+    "ja": {
+      "name": "中国語の数字",
+      "description": "数字を中国語の小写、大写、金額の大写で書き表し、中国語の数字をアラビア数字に戻すこともできます。",
+      "commands": {
+        "convert": {"title": "中国語の数字に変換", "subtitle": "中国語の数字", "keywords": ["漢数字", "大字", "金額", "人民元", "アラビア数字", "ちゅうごくごのすうじ", "かんすうじ", "chugokugo", "kansuji", "daiji"]}
       }
     }
   }

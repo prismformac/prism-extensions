@@ -407,4 +407,16 @@ struct KillProcessTests {
         let empty = try await PrismTestHost(KillProcess(fake: FakeProcesses()), language: "zh-Hant")
         #expect(try await empty.list(command).emptyMessage?.title == "沒有執行中的程序")
     }
+
+    @Test("Japanese translates filters, actions, and messages, in its own word order")
+    func japanese() async throws {
+        let prism = try await PrismTestHost(KillProcess(fake: typicalMac()), language: "ja")
+        let list = try await prism.list(command)
+        #expect(list.filters.map(\.title) == ["CPU使用率", "メモリ使用量"])
+
+        let chrome = try #require(list.items.first { $0.title == "Google Chrome" })
+        #expect(chrome.subtitle == "2個のプロセス")
+        #expect(chrome.primaryAction?.confirmationMessage == "「Google Chrome」（2個のプロセス）を終了します。")
+        #expect(try await prism.perform(ActionID.kill, on: chrome.id, in: command) == .reload(message: "「Google Chrome」を終了しました。"))
+    }
 }

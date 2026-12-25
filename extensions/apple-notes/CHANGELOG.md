@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0
+
+- In Japanese, everything is in Japanese: commands, settings, lists, actions,
+  and messages. Japanese words find the commands in search.
+
 ## 1.3.1
 
 - Ships the app’s icon with the extension, so it looks the same in the Gallery, root search, and Settings.

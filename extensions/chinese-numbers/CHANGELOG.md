@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0
+
+- In Japanese, everything is in Japanese: commands, settings, lists, actions,
+  and messages. Japanese words find the commands in search.
+
 ## 1.2.1
 
 - Amounts ending in 角 no longer append 整 (for example, `12.3` becomes 壹拾贰元叁角); whole-yuan amounts still end in 整.

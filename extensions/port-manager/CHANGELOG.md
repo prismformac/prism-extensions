@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0
+
+- In Japanese, everything is in Japanese: commands, settings, lists, actions,
+  and messages. Japanese words find the commands in search.
+
 ## 1.2.0
 
 - In Simplified or Traditional Chinese, filters, actions, confirmations, the

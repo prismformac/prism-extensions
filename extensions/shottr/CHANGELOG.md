@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- In Japanese, everything is in Japanese: commands, settings, actions, and
+  messages. Japanese words such as スクショ find the commands and actions in
+  search.
+
 ## 1.0.1
 
 - The app’s icon now shows in the Gallery, root search, and Settings even when the app is not installed.

@@ -2,7 +2,7 @@
   "protocol": 1,
   "id": "prism.caffeinate",
   "name": "Caffeinate",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "author": "Prism",
   "description": "Keep your Mac awake from the launcher, a hotkey, or a widget.",
   "icon": { "symbol": "cup.and.saucer.fill", "tint": "brown" },
@@ -54,6 +54,22 @@
       },
       "widgets": {
         "toggle": {"title": "Caffeinate", "subtitle": "給 Mac 喝杯咖啡"}
+      }
+    },
+    "ja": {
+      "name": "Caffeinate",
+      "description": "Macにコーヒーを一杯。ランチャー、ホットキー、ウィジェットから、Macを起こしたままにできます。",
+      "commands": {
+        "caffeinate": {"title": "コーヒーを飲む", "subtitle": "コーヒー", "keywords": ["スリープ防止", "スリープさせない", "スリープしない", "カフェイン", "こーひーをのむ", "kohi", "suripuboushi"]},
+        "caffeinate-status": {"title": "コーヒーの効き目", "subtitle": "コーヒー", "keywords": ["スリープ防止の状態", "スリープ", "カフェイン", "こーひーのききめ", "kohi", "kikime"]},
+        "decaffeinate": {"title": "コーヒーを片付ける", "subtitle": "コーヒー", "keywords": ["スリープを許可", "スリープ防止を停止", "カフェイン", "こーひーをかたづける", "kohi", "katazukeru"]},
+        "toggle-caffeinate": {"title": "コーヒーのオン/オフ", "subtitle": "コーヒー", "keywords": ["スリープ防止", "スリープを許可", "切り替え", "カフェイン", "kohi", "kirikae"]}
+      },
+      "preferences": {
+        "preventDiskSleep": {"title": "ディスクも眠らせない", "caption": "次にコーヒーを飲むときから、ディスクもアイドル時にスリープしなくなります。画面のロックや、ふたを閉じたときのスリープは防ぎません。"}
+      },
+      "widgets": {
+        "toggle": {"title": "Caffeinate", "subtitle": "Macにコーヒーを一杯"}
       }
     }
   }

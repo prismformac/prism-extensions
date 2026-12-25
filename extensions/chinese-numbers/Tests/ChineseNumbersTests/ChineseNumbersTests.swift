@@ -62,6 +62,14 @@ struct ChineseNumbersTests {
         #expect(rows.items[0].actions.map(\.title) == ["貼上", "拷貝"])
     }
 
+    @Test("in Japanese the prompts, captions, and actions are Japanese")
+    func japaneseInterface() async throws {
+        #expect(try await list("", language: "ja").emptyMessage?.title == "数字を入力")
+        let rows = try await list("12", language: "ja")
+        #expect(rows.items.map(\.subtitle) == ["漢数字（小写）", "大字（大写）", "金額（大写）"])
+        #expect(rows.items[0].actions.map(\.title) == ["ペースト", "コピー"])
+    }
+
     @Test("an unknown list is a failure")
     func unknownCommand() async throws {
         let prism = try await PrismTestHost(ChineseNumbers())

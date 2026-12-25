@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0
+
+- In Japanese, everything is in Japanese: the command, settings, the list,
+  messages, and the widgets. Japanese words such as 利用枠 find it in search.
+
 ## 1.3.4
 
 - Updated Antigravity quota refresh to use `agy usage --json` directly without starting a CLI conversation, falling back to `agy -p /usage` on older `agy` releases.

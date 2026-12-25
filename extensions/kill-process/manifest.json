@@ -2,7 +2,7 @@
   "protocol": 1,
   "id": "prism.kill-process",
   "name": "Kill Process",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "Prism",
   "description": "Find running apps and processes by CPU or memory usage, and kill or restart them.",
   "icon": { "symbol": "waveform.path.ecg", "tint": "red" },
@@ -55,6 +55,22 @@
         "closeAfterKill": {
           "title": "結束後關閉啟動器",
           "caption": "結束或重新啟動程序後關閉啟動器並顯示提示。關閉後列表會保持開啟並重新載入。"
+        }
+      }
+    },
+    "ja": {
+      "name": "プロセスを終了",
+      "description": "実行中のアプリとプロセスをCPU使用率やメモリ使用量で探し、終了または再起動します。",
+      "commands": {
+        "kill-process": {
+          "title": "プロセスを終了",
+          "keywords": ["プロセス", "強制終了", "アクティビティモニタ", "タスクマネージャ", "メモリ", "再起動", "ぷろせすをしゅうりょう", "purosesu", "shuryo", "kyoseishuryo"]
+        }
+      },
+      "preferences": {
+        "closeAfterKill": {
+          "title": "終了後にランチャーを閉じる",
+          "caption": "プロセスを終了または再起動したあと、ランチャーを閉じて結果を表示します。オフにすると、リストは開いたまま更新されます。"
         }
       }
     }

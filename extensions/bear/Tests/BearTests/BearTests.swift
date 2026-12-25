@@ -594,4 +594,20 @@ struct BearTests {
         #expect(row.title == "允許取用你的 Bear 筆記")
         #expect(row.primaryAction?.title == "允許取用…")
     }
+
+    @Test("Japanese localization translates UI chrome and keeps note content intact")
+    func japanese() async throws {
+        let fixture = try BearFixture()
+        let tag = try fixture.tag("work")
+        let pk = try fixture.note("Roadmap", id: UUID().uuidString, text: "# Roadmap\nHello", modified: 20, pinned: true)
+        try fixture.link(note: pk, tag: tag)
+
+        let prism = try await host(fixture.url, language: "ja")
+        let notes = try await prism.list("search-notes")
+        #expect(notes.searchPlaceholder == "ノートをタイトル、内容、タグで検索…")
+        #expect(notes.items.map(\.section) == ["ピン留め"])
+        #expect(notes.items[0].title == "Roadmap")
+        #expect(notes.items[0].actions.first?.title == "Bearで開く")
+        #expect(try await prism.list("search-tags").items[0].subtitle == "1件のノート")
+    }
 }

@@ -442,4 +442,18 @@ struct ScreenSharingTests {
         #expect(hantList.emptyMessage?.title == "找不到 Mac")
         #expect(hantList.filters.map(\.title) == ["全部", "已釘選", "區域網路", "最近連線"])
     }
+
+    @Test("Translates runtime strings for Japanese")
+    func japanese() async throws {
+        let dir = try makeTempDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let session = DiscoverySession(discovery: FakeDiscovery(responses: [[]]), coldStartWait: .zero, scanDuration: .zero)
+        let prism = try await PrismTestHost(
+            ScreenSharing(session: session, launcher: FakeLauncher()), dataDirectory: dir, language: "ja"
+        )
+        let list = try await prism.list(ScreenSharing.CommandID.connections)
+        #expect(list.emptyMessage?.title == "Macが見つかりません")
+        #expect(list.filters.map(\.title) == ["すべて", "ピン固定", "ローカルネットワーク", "最近の接続"])
+    }
 }

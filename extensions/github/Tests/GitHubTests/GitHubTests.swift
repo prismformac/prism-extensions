@@ -558,4 +558,20 @@ struct GitHubLanguageTests {
         #expect(list.items.first?.title == "加入 GitHub Token")
         #expect(list.items.first?.primaryAction?.title == "在 GitHub 上建立 Token")
     }
+
+    @Test("in Japanese, sections, reasons, ages, and filters are Japanese; Issue stays")
+    func japanese() async throws {
+        let github = FakeGitHub()
+        await github.route("/notifications", json: notificationsJSON)
+        await github.route("/search/issues", json: searchJSON())
+        let prism = try await makeHost(github, language: "ja")
+
+        let notifications = try await prism.list("notifications")
+        #expect(notifications.filters.map(\.title) == ["未読", "すべて"])
+        #expect(notifications.items[0].accessories.compactMap(\.text) == ["レビューリクエスト", "1時間"])
+
+        let pulls = try await prism.list("pull-requests")
+        #expect(pulls.filters.first?.title == "自分が作成")
+        #expect(pulls.emptyMessage?.title == "プルリクエストはありません")
+    }
 }

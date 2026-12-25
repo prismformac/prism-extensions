@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0
+
+- In Japanese, everything is in Japanese, in the words 1Password itself uses.
+  Japanese words such as パスワード find the commands in search.
+
 ## 1.2.1
 
 - The app’s icon now shows in the Gallery, root search, and Settings even when the app is not installed.

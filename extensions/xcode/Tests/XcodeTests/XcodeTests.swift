@@ -310,6 +310,21 @@ struct XcodeTests {
         #expect(hantList.searchPlaceholder == "搜尋最近使用的 Xcode 專案…")
     }
 
+    @Test("Localizes UI and dates in Japanese")
+    func japanese() async throws {
+        let now = Self.utcDate(2026, 11, 24, 15, 0)
+        var env = FakeEnvironment(home: Self.home)
+        let project = "\(Self.home)/Projects/Prism.xcodeproj"
+        env.addExistingFile(project)
+        try env.writeDerivedData(folder: "Prism-1", workspacePath: project, lastAccessed: Self.utcDate(2026, 11, 23, 12, 0))
+
+        let list = try await makeHost(env: env, now: now, language: "ja").list(Xcode.CommandID.recentProjects)
+        let item = try #require(list.items.first)
+        #expect(item.accessories.map(\.text) == ["プロジェクト", "昨日"])
+        #expect(item.actions.first?.title == "Xcodeで開く")
+        #expect(list.searchPlaceholder == "最近使ったXcodeのプロジェクトを検索…")
+    }
+
     // MARK: - Helpers
 
     private func makeHost(

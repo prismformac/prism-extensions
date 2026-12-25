@@ -2,7 +2,7 @@
   "protocol": 1,
   "id": "prism.port-manager",
   "name": "Port Manager",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "author": "Prism",
   "description": "See which programs listen on which TCP ports, how far each port reaches, and kill the process behind one.",
   "icon": { "symbol": "network", "tint": "teal" },
@@ -33,6 +33,16 @@
       },
       "preferences": {
         "portNames": {"title": "連接埠名稱", "caption": "在常用連接埠旁顯示的名稱，以逗號分隔，例如「3000 Web, 5432 Postgres」。"}
+      }
+    },
+    "ja": {
+      "name": "ポートマネージャ",
+      "description": "どのプログラムがどのTCPポートで待ち受けているか、各ポートにどこから接続できるかを確認し、ポートを使っているプロセスを終了できます。",
+      "commands": {
+        "open-ports": {"title": "開いているポート", "subtitle": "ポートマネージャ", "keywords": ["ポート", "待ち受け", "リッスン", "ポートを解放", "使用中のポート", "ひらいているぽーと", "poto", "hiraiteiru"]}
+      },
+      "preferences": {
+        "portNames": {"title": "ポートの名前", "caption": "よく使うポートの横に表示する名前を、カンマで区切って入力します。例: 「3000 Web, 5432 Postgres」。"}
       }
     }
   }

@@ -184,33 +184,33 @@ enum ShottrAction: String, CaseIterable, Sendable {
     var keywords: [String] {
         switch self {
         case .area:
-            ["area", "region", "selection", "crop", "screenshot", "grab", "区域", "选区", "框选", "截图", "quyu", "qyjt", "jietu"]
+            ["area", "region", "selection", "crop", "screenshot", "grab", "区域", "选区", "框选", "截图", "quyu", "qyjt", "jietu", "範囲", "スクリーンショット", "スクショ"]
         case .fullscreen:
-            ["fullscreen", "full screen", "desktop", "display", "screenshot", "grab", "全屏", "全螢幕", "整个屏幕", "截图", "quanping", "qpjt"]
+            ["fullscreen", "full screen", "desktop", "display", "screenshot", "grab", "全屏", "全螢幕", "整个屏幕", "截图", "quanping", "qpjt", "全画面", "画面全体", "スクショ"]
         case .window:
-            ["window", "app", "screenshot", "grab", "窗口", "視窗", "截图", "chuangkou", "ckjt", "shichuang"]
+            ["window", "app", "screenshot", "grab", "窗口", "視窗", "截图", "chuangkou", "ckjt", "shichuang", "ウインドウ", "ウィンドウ", "スクショ"]
         case .scrolling:
-            ["scrolling", "scroll", "long", "page", "screenshot", "grab", "滚动", "捲動", "长截图", "長截圖", "gundong", "gdjt", "changjietu", "cjt"]
+            ["scrolling", "scroll", "long", "page", "screenshot", "grab", "滚动", "捲動", "长截图", "長截圖", "gundong", "gdjt", "changjietu", "cjt", "スクロール", "ページ全体", "スクショ"]
         case .scrollingReverse:
-            ["scrolling", "reverse", "up", "chat", "slack", "long", "grab", "反向滚动", "向上滚动", "反向捲動", "fanxiang", "fxgd"]
+            ["scrolling", "reverse", "up", "chat", "slack", "long", "grab", "反向滚动", "向上滚动", "反向捲動", "fanxiang", "fxgd", "スクロール", "逆方向", "上方向"]
         case .delayed:
-            ["delayed", "delay", "timer", "countdown", "wait", "grab", "延时", "延迟", "延遲", "倒计时", "定时", "yanshi", "yanchi", "ysjt"]
+            ["delayed", "delay", "timer", "countdown", "wait", "grab", "延时", "延迟", "延遲", "倒计时", "定时", "yanshi", "yanchi", "ysjt", "タイマー", "遅延", "カウントダウン"]
         case .repeat:
-            ["repeat", "again", "previous", "last", "area", "grab", "重复", "重複", "上次", "chongfu", "cfjt"]
+            ["repeat", "again", "previous", "last", "area", "grab", "重复", "重複", "上次", "chongfu", "cfjt", "繰り返し", "もう一度", "前回"]
         case .append:
-            ["append", "add", "combine", "stitch", "grab", "追加", "拼接", "添加", "zhuijia", "pinjie", "zj"]
+            ["append", "add", "combine", "stitch", "grab", "追加", "拼接", "添加", "zhuijia", "pinjie", "zj", "結合", "つなげる"]
         case .ocr:
-            ["ocr", "text", "recognize", "scan", "extract", "copy text", "文字识别", "文字辨識", "识别文字", "提取文字", "shibiewenzi", "sbwz"]
+            ["ocr", "text", "recognize", "scan", "extract", "copy text", "文字识别", "文字辨識", "识别文字", "提取文字", "shibiewenzi", "sbwz", "文字認識", "テキスト認識", "読み取り"]
         case .loadClipboard:
-            ["clipboard", "paste", "load", "image", "剪贴板", "剪貼簿", "粘贴", "贴上", "jiantieban", "jtb"]
+            ["clipboard", "paste", "load", "image", "剪贴板", "剪貼簿", "粘贴", "贴上", "jiantieban", "jtb", "クリップボード", "ペースト", "画像"]
         case .loadFile:
-            ["file", "open", "load", "image", "文件", "檔案", "打开", "開啟", "wenjian", "wj"]
+            ["file", "open", "load", "image", "文件", "檔案", "打开", "開啟", "wenjian", "wj", "ファイル", "開く", "画像"]
         case .uploads:
-            ["uploads", "cloud", "share", "links", "上传", "上傳", "云端", "雲端", "shangchuan", "sc"]
+            ["uploads", "cloud", "share", "links", "上传", "上傳", "云端", "雲端", "shangchuan", "sc", "アップロード", "クラウド", "共有"]
         case .openApp:
-            ["open", "show", "shottr", "app", "打开", "開啟", "显示", "dakai", "dk"]
+            ["open", "show", "shottr", "app", "打开", "開啟", "显示", "dakai", "dk", "開く", "表示"]
         case .settings:
-            ["settings", "preferences", "config", "url schema", "设置", "設定", "偏好", "shezhi", "sz"]
+            ["settings", "preferences", "config", "url schema", "设置", "設定", "偏好", "shezhi", "sz", "環境設定"]
         }
     }
 
