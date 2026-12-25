@@ -451,4 +451,18 @@ struct AppleNotesTests {
         #expect(row.title == "允許取用你的備忘錄")
         #expect(row.primaryAction?.title == "允許取用…")
     }
+
+    @Test("In Japanese, sections, actions, and help use Notes' own words; note text is untouched")
+    func japanese() async throws {
+        let fixture = try NotesFixture()
+        let work = try fixture.folder("Work")
+        try fixture.note("Plan", folder: work, modified: 2, pinned: true)
+        try fixture.note("Ideas", folder: work, modified: 1, locked: true)
+
+        let list = try await host(fixture.url, language: "ja").list("search-notes")
+        #expect(list.items.map(\.section) == ["ピン留め", "メモ"])
+        #expect(list.items[1].accessories.map(\.help) == ["ロックされたメモ"])
+        #expect(list.items[0].title == "Plan")
+        #expect(list.items[0].actions.map(\.title) == ["「メモ」で開く", "メモのリンクをコピー", "メモのタイトルをコピー"])
+    }
 }

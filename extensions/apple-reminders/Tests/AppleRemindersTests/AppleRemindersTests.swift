@@ -644,6 +644,35 @@ struct AppleRemindersTests {
         #expect(EventKitReminderRepository.extractInlineTags(from: "Buy milk #groceries #urgent") == ["groceries", "urgent"])
     }
 
+    @Test("In Japanese, the interface uses Reminders' own words, and the Quick Add example parses")
+    func japanese() async throws {
+        let life = Self.makeList(id: "list-life", title: "生活")
+        let milk = Self.makeReminder(
+            id: "rem-milk",
+            title: "牛乳を買う",
+            list: life,
+            dueDate: .allDay(year: 2026, month: 11, day: 24)
+        )
+        let prism = try await PrismTestHost(
+            AppleReminders(
+                repository: FakeReminderRepository(lists: [life], reminders: [milk]),
+                openURL: { _ in },
+                now: { Self.now },
+                calendar: Self.utc
+            ),
+            language: "ja"
+        )
+        let list = try await prism.list("my-reminders")
+        #expect(list.items.first?.section == "期限超過")
+        #expect(list.items.first?.primaryAction?.title == "リマインダーを実行済みにする")
+
+        // The placeholder is an example to copy, so its syntax has to work.
+        let quick = try await prism.list("quick-add")
+        #expect(quick.searchPlaceholder == "明日 9:00 牛乳を買う ! #リスト")
+        let typed = try await prism.list("quick-add", query: "明日 9:00 牛乳を買う !")
+        #expect(typed.items.first?.title == "「牛乳を買う」を作成")
+    }
+
     @Test("Cancelled list refresh does not overwrite cached lists")
     func cancelledListsRefreshDoesNotOverwriteCache() async throws {
         let initial = [Self.makeList(id: "list-current", title: "Current")]

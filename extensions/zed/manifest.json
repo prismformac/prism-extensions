@@ -2,7 +2,7 @@
   "protocol": 1,
   "id": "prism.zed",
   "name": "Zed",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "author": "Prism",
   "description": "Quickly open your recently used Zed projects, multi-folder workspaces, and remote SSH workspaces.",
   "icon": { "symbol": "chevron.left.forwardslash.chevron.right", "tint": "blue", "app": "dev.zed.Zed", "artwork": "icons/zed.png" },
@@ -59,6 +59,23 @@
         "zedApp": {
           "title": "Zed 應用程式路徑",
           "caption": "留空則使用預設 Zed 打開專案（例如 /Applications/Zed Preview.app）。"
+        }
+      }
+    },
+    "ja": {
+      "name": "Zed",
+      "description": "最近使ったZedのプロジェクト、複数フォルダのワークスペース、リモートSSHワークスペースをすばやく開きます。",
+      "commands": {
+        "recent-projects": {
+          "title": "最近使ったプロジェクト",
+          "subtitle": "Zed",
+          "keywords": ["プロジェクト", "最近", "プロジェクトを開く", "ワークスペース", "フォルダ", "リモート", "さいきんつかったぷろじぇくと", "saikin", "purojekuto"]
+        }
+      },
+      "preferences": {
+        "zedApp": {
+          "title": "Zedアプリのパス",
+          "caption": "空欄にすると、デフォルトのZedでプロジェクトを開きます（例: /Applications/Zed Preview.app）。"
         }
       }
     }

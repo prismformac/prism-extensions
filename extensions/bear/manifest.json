@@ -2,7 +2,7 @@
   "protocol": 1,
   "id": "prism.bear",
   "name": "Bear",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "author": "Prism",
   "description": "Search your Bear notes and tags by title, content, tags, or pinyin, preview Markdown, and open them in Bear.",
   "icon": { "symbol": "note.text", "tint": "red", "app": "net.shinyfrog.bear", "artwork": "icons/bear.png" },
@@ -89,6 +89,32 @@
       "folders": {
         "bear": {
           "reason": "此延伸功能在這個檔案夾中搜尋你的 Bear 筆記與標籤，從不更改它們。"
+        }
+      }
+    },
+    "ja": {
+      "name": "Bear",
+      "description": "Bearのノートとタグをタイトル、内容、タグ、ピンインで検索し、Markdownをプレビューして、Bearで開きます。",
+      "commands": {
+        "search-notes": {
+          "title": "Bearのノートを検索",
+          "subtitle": "Bear",
+          "keywords": ["ノート", "メモ", "ノートを探す", "のーとをけんさく", "noto", "memo", "kensaku"]
+        },
+        "search-tags": {
+          "title": "Bearのタグを検索",
+          "subtitle": "Bear",
+          "keywords": ["タグ", "ハッシュタグ", "タグを探す", "たぐをけんさく", "tagu", "kensaku"]
+        },
+        "new-note-from-clipboard": {
+          "title": "クリップボードから新規ノート",
+          "subtitle": "Bear",
+          "keywords": ["新規ノート", "ノートを作成", "クリップボード", "ペースト", "しんきのーと", "kurippubodo", "shinki"]
+        }
+      },
+      "folders": {
+        "bear": {
+          "reason": "この拡張機能は、このフォルダにあるBearのノートとタグを検索します。それらを変更することはありません。"
         }
       }
     }

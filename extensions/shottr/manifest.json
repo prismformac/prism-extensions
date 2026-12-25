@@ -2,7 +2,7 @@
   "protocol": 1,
   "id": "prism.shottr",
   "name": "Shottr",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "author": "Prism",
   "description": "Take screenshots, scrolling captures, and OCR text captures with Shottr, right from Prism or Shottr’s own row.",
   "minPrism": "0.3.0",
@@ -117,6 +117,22 @@
           "title": "延遲截圖秒數",
           "caption": "「延遲截圖」使用的等待時間。留空則使用 Shottr 預設的 3 秒。"
         }
+      }
+    },
+    "ja": {
+      "name": "Shottr",
+      "description": "Shottrでのスクリーンショット、スクロール撮影、OCRによるテキストの読み取りを、PrismやShottrの行からすぐに始められます。",
+      "commands": {
+        "actions": { "title": "Shottrのアクション", "subtitle": "Shottr", "keywords": ["スクリーンショット", "スクショ", "画面撮影", "キャプチャ", "文字認識", "すくりーんしょっと", "sukusho", "satsuei"] },
+        "capture-area": { "title": "範囲を撮影", "subtitle": "Shottr", "keywords": ["スクリーンショット", "スクショ", "選択範囲", "範囲指定", "キャプチャ", "はんいをさつえい", "hani", "satsuei"] },
+        "capture-fullscreen": { "title": "画面全体を撮影", "subtitle": "Shottr", "keywords": ["スクリーンショット", "スクショ", "全画面", "フルスクリーン", "キャプチャ", "がめんぜんたいをさつえい", "gamen", "zengamen", "satsuei"] },
+        "capture-window": { "title": "ウインドウを撮影", "subtitle": "Shottr", "keywords": ["スクリーンショット", "スクショ", "ウィンドウ", "キャプチャ", "うぃんどうをさつえい", "uindou", "satsuei"] },
+        "capture-scrolling": { "title": "スクロール撮影", "subtitle": "Shottr", "keywords": ["スクリーンショット", "スクショ", "ページ全体", "縦長", "キャプチャ", "すくろーるさつえい", "sukuroru", "satsuei"] },
+        "capture-ocr": { "title": "テキストを読み取る（OCR）", "subtitle": "Shottr", "keywords": ["文字認識", "文字起こし", "テキスト認識", "テキストをコピー", "てきすとをよみとる", "mojininshiki", "tekisuto"] }
+      },
+      "preferences": {
+        "closeBeforeCapture": { "title": "撮影前にPrismを閉じる", "caption": "「Shottrのアクション」から撮影を始める前にPrismを閉じ、ランチャーがスクリーンショットに写らないようにします。" },
+        "delaySeconds": { "title": "タイマー撮影（秒）", "caption": "「タイマー撮影」で待つ時間です。空欄にすると、Shottrのデフォルトの3秒になります。" }
       }
     }
   }

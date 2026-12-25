@@ -2,7 +2,7 @@
   "protocol": 1,
   "id": "prism.apple-notes",
   "name": "Apple Notes",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "author": "Prism",
   "description": "Search your Apple Notes by title, folder, content, tags, or pinyin, and open them in Notes.",
   "icon": { "symbol": "note.text", "tint": "gold", "app": "com.apple.Notes", "artwork": "icons/apple-notes.png" },
@@ -33,6 +33,16 @@
       },
       "folders": {
         "notes": {"reason": "此延伸功能在這個檔案夾中搜尋你的備忘錄，從不更改它們。"}
+      }
+    },
+    "ja": {
+      "name": "メモ",
+      "description": "Appleの「メモ」をタイトル、フォルダ、内容、タグ、ピンインで検索し、「メモ」で開きます。",
+      "commands": {
+        "search-notes": {"title": "メモを検索", "subtitle": "メモ", "keywords": ["メモ", "ノート", "メモを探す", "めもをけんさく", "memo", "kensaku"]}
+      },
+      "folders": {
+        "notes": {"reason": "この拡張機能は、このフォルダにあるメモを検索します。メモを変更することはありません。"}
       }
     }
   }

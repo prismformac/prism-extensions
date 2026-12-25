@@ -2,7 +2,7 @@
   "protocol": 1,
   "id": "prism.xcode",
   "name": "Xcode",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "author": "Prism",
   "description": "Quickly open your recently used Xcode projects, workspaces, Swift packages, and playgrounds.",
   "icon": { "symbol": "hammer.fill", "tint": "blue", "app": "com.apple.dt.Xcode", "artwork": "icons/xcode.png" },
@@ -59,6 +59,23 @@
         "xcodeApp": {
           "title": "Xcode 應用程式路徑",
           "caption": "留空則使用預設 Xcode 打開專案（例如 /Applications/Xcode-beta.app）。"
+        }
+      }
+    },
+    "ja": {
+      "name": "Xcode",
+      "description": "最近使ったXcodeのプロジェクト、ワークスペース、Swiftパッケージ、Playgroundをすばやく開きます。",
+      "commands": {
+        "recent-projects": {
+          "title": "最近使ったプロジェクト",
+          "subtitle": "Xcode",
+          "keywords": ["プロジェクト", "最近", "プロジェクトを開く", "ワークスペース", "パッケージ", "さいきんつかったぷろじぇくと", "saikin", "purojekuto"]
+        }
+      },
+      "preferences": {
+        "xcodeApp": {
+          "title": "Xcodeアプリのパス",
+          "caption": "空欄にすると、デフォルトのXcodeでプロジェクトを開きます（例: /Applications/Xcode-beta.app）。"
         }
       }
     }

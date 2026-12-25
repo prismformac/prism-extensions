@@ -58,27 +58,28 @@ struct LocalizationLintTests {
 
     @Test("Gaps and languages Prism does not show only warn")
     func warnings() throws {
-        let report = try report(#"{ "zh-Hant": { "name": "咖啡" }, "ja": { "name": "コーヒー" } }"#)
+        let report = try report(#"{ "zh-Hant": { "name": "咖啡" }, "ko": { "name": "커피" } }"#)
         #expect(report.errors.isEmpty)
-        #expect(report.warnings.contains { $0.hasPrefix("localizations.ja: Prism does not show ja yet") })
+        #expect(report.warnings.contains { $0.hasPrefix("localizations.ko: Prism does not show ko yet") })
         #expect(report.warnings.contains {
             $0 == "localizations.zh-Hant leaves untranslated: description, commands.brew.title, commands.brew.subtitle, preferences.disk.title, sections.Power."
         })
     }
 
-    @Test("Prism's own extensions must translate everything into both Chinese scripts")
+    @Test("Prism's own extensions must translate everything into every language Prism ships")
     func firstParty() throws {
         let complete = """
             { "name": "咖啡", "description": "让 Mac 保持唤醒。",
               "commands": { "brew": { "title": "冲咖啡", "subtitle": "咖啡" } },
               "preferences": { "disk": { "title": "磁盘" } }, "sections": { "Power": "电源" } }
             """
-        #expect(try report("{ \"zh-Hans\": \(complete), \"zh-Hant\": \(complete) }", id: "prism.coffee").errors.isEmpty)
+        #expect(try report("{ \"zh-Hans\": \(complete), \"zh-Hant\": \(complete), \"ja\": \(complete) }", id: "prism.coffee").errors.isEmpty)
 
         let untranslated = try report("{}", id: "prism.coffee")
         #expect(untranslated.errors == [
             "localizations.zh-Hans is missing; Prism's own extensions translate everything they show.",
             "localizations.zh-Hant is missing; Prism's own extensions translate everything they show.",
+            "localizations.ja is missing; Prism's own extensions translate everything they show.",
         ])
         let partial = try report(#"{ "zh-Hans": { "name": "咖啡" } }"#, id: "prism.coffee")
         #expect(partial.errors.contains { $0.hasPrefix("localizations.zh-Hans leaves untranslated: description,") })

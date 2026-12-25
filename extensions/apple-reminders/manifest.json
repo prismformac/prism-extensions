@@ -2,7 +2,7 @@
   "protocol": 1,
   "id": "prism.apple-reminders",
   "name": "Reminders",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "author": "Prism",
   "description": "Search, complete, organize, and quick-add Reminders from the launcher.",
   "minPrism": "0.12.1",
@@ -92,6 +92,32 @@
         "defaultList": {
           "title": "預設列表",
           "caption": "快速新增未指定 #列表 時使用的列表名稱；留空則使用「提醒事項」的預設列表。"
+        }
+      }
+    },
+    "ja": {
+      "name": "リマインダー",
+      "description": "ランチャーからAppleの「リマインダー」を検索、実行、整理、クイック追加できます。",
+      "commands": {
+        "my-reminders": {
+          "title": "自分のリマインダー",
+          "subtitle": "リマインダー",
+          "keywords": ["リマインダー", "やること", "タスク", "チェックリスト", "じぶんのりまいんだー", "rimainda", "yarukoto", "tasuku"]
+        },
+        "quick-add": {
+          "title": "リマインダーをクイック追加",
+          "subtitle": "リマインダー",
+          "keywords": ["新規リマインダー", "リマインダーを追加", "リマインダーを作成", "やることを追加", "くいっくついか", "rimainda", "kuikku", "tsuika"]
+        }
+      },
+      "preferences": {
+        "showExactDueTime": {
+          "title": "期限の時刻を表示",
+          "caption": "時刻のあるリマインダーに、相対的な時間ではなく時刻（10:00など）を表示します。"
+        },
+        "defaultList": {
+          "title": "デフォルトのリスト",
+          "caption": "クイック追加で#リストを入力しなかったときに使うリストの名前です（任意）。空欄にすると、「リマインダー」のデフォルトのリストを使います。"
         }
       }
     }

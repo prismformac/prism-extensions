@@ -491,4 +491,25 @@ struct ZedTests {
         #expect(hantList.emptyMessage?.title == "沒有最近的專案")
         #expect(hantList.filters.map(\.title) == ["全部專案", "本機", "遠端"])
     }
+
+    @Test("Localizes list UI in Japanese")
+    func localizesJapaneseStrings() async throws {
+        let missing = FileManager.default.temporaryDirectory
+            .appendingPathComponent("zed-l10n-\(UUID().uuidString)/db.sqlite")
+        let store = ZedWorkspaceStore(
+            homeDirectory: "/Users/alice",
+            databaseURLOverride: missing,
+            fileExists: { _ in false },
+            isDirectory: { _ in false }
+        )
+        let prism = try await PrismTestHost(
+            Zed(store: store, launcher: FakeZedLauncher(), now: { fixedDate(2026, 11, 24) }),
+            extensionID: "prism.zed",
+            language: "ja"
+        )
+        let list = try await prism.list("recent-projects")
+        #expect(list.searchPlaceholder == "最近使ったZedのプロジェクトを検索…")
+        #expect(list.emptyMessage?.title == "最近使ったプロジェクトはありません")
+        #expect(list.filters.map(\.title) == ["すべてのプロジェクト", "ローカル", "リモート"])
+    }
 }

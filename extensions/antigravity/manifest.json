@@ -2,7 +2,7 @@
   "protocol": 1,
   "id": "prism.antigravity",
   "name": "Antigravity",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "author": "Prism",
   "description": "Quickly browse and open your Antigravity projects and remote SSH hosts.",
   "icon": { "symbol": "sparkles", "tint": "blue", "app": "com.google.antigravity", "artwork": "icons/antigravity.png" },
@@ -59,6 +59,23 @@
         "antigravityApp": {
           "title": "Antigravity 應用程式路徑",
           "caption": "留空則使用預設 Antigravity 打開專案（例如 /Applications/Antigravity Insiders.app）。"
+        }
+      }
+    },
+    "ja": {
+      "name": "Antigravity",
+      "description": "AntigravityのプロジェクトとリモートSSHホストをすばやく見つけて開きます。",
+      "commands": {
+        "recent-projects": {
+          "title": "最近使ったプロジェクト",
+          "subtitle": "Antigravity",
+          "keywords": ["プロジェクト", "最近", "プロジェクトを開く", "ワークスペース", "フォルダ", "リモート", "さいきんつかったぷろじぇくと", "saikin", "purojekuto"]
+        }
+      },
+      "preferences": {
+        "antigravityApp": {
+          "title": "Antigravityアプリのパス",
+          "caption": "空欄にすると、デフォルトのAntigravityでプロジェクトを開きます（例: /Applications/Antigravity Insiders.app）。"
         }
       }
     }

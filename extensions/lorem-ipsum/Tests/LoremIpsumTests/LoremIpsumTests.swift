@@ -253,6 +253,16 @@ struct LoremIpsumTests {
         #expect(try await prism.list(CommandID.generate, query: "5000").emptyMessage?.title == "換個數字")
     }
 
+    @Test("in Japanese the rows and actions are Japanese, and the counts its placeholder suggests work")
+    func japaneseInterface() async throws {
+        let prism = try await makeHost(language: "ja")
+        let list = try await prism.list(CommandID.generate, query: "3")
+        #expect(list.items.map(\.title) == ["3段落", "3文", "3単語"])
+        #expect(list.items[0].actions.map(\.title) == ["使用中のアプリにペースト", "クリップボードにコピー", "作り直す"])
+        #expect(try await prism.list(CommandID.generate, query: "5 単語").items.map(\.title) == ["5単語"])
+        #expect(try await prism.list(CommandID.generate, query: "20 文").items.first?.title == "20文")
+    }
+
     @Test("Start with “Lorem ipsum” only opens Latin text")
     func openingIsLatin() async throws {
         let prism = try await makeHost(state: [StateKey.language: .string("de")])

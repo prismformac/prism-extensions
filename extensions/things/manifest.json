@@ -2,7 +2,7 @@
   "protocol": 1,
   "id": "prism.things",
   "name": "Things",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "author": "Prism",
   "description": "Search, complete, organize, and quick-add Things to-dos from the launcher.",
   "minPrism": "0.12.1",
@@ -56,6 +56,22 @@
           "title": "快速新增待辦",
           "subtitle": "Things",
           "keywords": ["新增待辦", "建立任務", "快速新增", "kuaisuxinzengdaiban", "ksxzdb", "xinzengdaiban", "xzdb"]
+        }
+      }
+    },
+    "ja": {
+      "name": "Things",
+      "description": "ランチャーからThingsのTo-Doを検索、完了、整理、クイック追加できます。",
+      "commands": {
+        "my-todos": {
+          "title": "自分のTo-Do",
+          "subtitle": "Things",
+          "keywords": ["やること", "タスク", "今日", "インボックス", "トゥードゥー", "じぶんのとぅーどぅー", "やることりすと", "yarukoto", "tasuku"]
+        },
+        "quick-add": {
+          "title": "To-Doをクイック追加",
+          "subtitle": "Things",
+          "keywords": ["新規To-Do", "To-Doを追加", "タスクを作成", "やることを追加", "くいっくついか", "kuikku", "tsuika", "tasuku"]
         }
       }
     }

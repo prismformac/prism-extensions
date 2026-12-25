@@ -337,4 +337,15 @@ struct PortManagerTests {
         let empty = try await PrismTestHost(PortManager(fake: FakePorts()), language: "zh-Hant")
         #expect(try await empty.list(command).emptyMessage?.title == "沒有開放的連接埠")
     }
+
+    @Test("in Japanese, filters, the detail, and messages are Japanese, listed the Japanese way")
+    func japanese() async throws {
+        let prism = try await PrismTestHost(PortManager(fake: typicalMac()), language: "ja")
+        let list = try await prism.list(command)
+        #expect(list.filters.map(\.title) == ["すべてのポート", "このMacのみ", "ネットワークから接続可能", "特定のインターフェイス"])
+        let row = try #require(list.items.first { $0.id == nodeRow })
+        #expect(row.primaryAction?.confirmationMessage == "「node」（PID 4242）のポート3000、9229での待ち受けを停止し、終了します。")
+        #expect(row.detail?.metadata.first?.label == "ポート3000")
+        #expect(try await prism.perform(ActionID.kill, on: nodeRow, in: command) == .reload(message: "「node」を終了しました。"))
+    }
 }

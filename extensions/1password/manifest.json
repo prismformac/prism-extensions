@@ -2,7 +2,7 @@
   "protocol": 1,
   "id": "prism.1password",
   "name": "1Password",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "author": "Prism",
   "description": "Search your 1Password items, paste passwords and one-time passwords, and generate new passwords, through the 1Password CLI.",
   "minPrism": "0.1.1",
@@ -40,6 +40,18 @@
       "preferences": {
         "returnPastes": {"title": "按 Return 鍵貼上", "caption": "按 Return 鍵會把登入項目的密碼貼上到你打開 Prism 前所在的 App。關閉後，Return 鍵改為拷貝，⌘⇧V 貼上。"},
         "cliPath": {"title": "1Password CLI 路徑", "caption": "留空則在 PATH、/usr/local/bin 或 /opt/homebrew/bin 中尋找 op。"}
+      }
+    },
+    "ja": {
+      "name": "1Password",
+      "description": "1Password CLIを通じて1Passwordのアイテムを検索し、パスワードやワンタイムパスワードをペーストしたり、新しいパスワードを生成したりできます。",
+      "commands": {
+        "search": {"title": "1Passwordを検索", "subtitle": "1Password", "keywords": ["パスワード", "ログイン", "保管庫", "ワンタイムパスワード", "認証コード", "ぱすわーど", "pasuwado", "kensaku"]},
+        "generate": {"title": "パスワードを生成", "subtitle": "1Password", "keywords": ["パスワード生成", "ランダム", "新しいパスワード", "パスワードを作成", "ぱすわーどをせいせい", "pasuwado", "seisei"]}
+      },
+      "preferences": {
+        "returnPastes": {"title": "Returnキーでペースト", "caption": "Returnキーを押すと、Prismを開く前に使っていたアプリにログインのパスワードをペーストします。オフにすると、Returnキーでコピー、⌘⇧Vでペーストになります。"},
+        "cliPath": {"title": "1Password CLIのパス", "caption": "空欄にすると、PATH、/usr/local/bin、/opt/homebrew/binからopを探します。"}
       }
     }
   }

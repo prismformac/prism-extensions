@@ -662,4 +662,20 @@ struct ThingsTests {
         #expect(list.items[0].actions.first?.title == "完成待办")
         #expect(list.filters.first?.title == "全部待办")
     }
+
+    @Test("In Japanese, the interface uses Things' own words, and the Quick Add example parses")
+    func japanese() async throws {
+        let repo = FakeThingsRepository(activeTodos: sampleTodos(), containers: sampleContainers())
+        let host = try await makeHost(repo: repo, language: "ja")
+
+        let list = try await host.list(Things.CommandID.myTodos)
+        #expect(list.items[0].section == "今日")
+        #expect(list.items[0].actions.first?.title == "To-Doを完了")
+        #expect(list.filters.map(\.title).contains("明日以降"))
+
+        // The placeholder is an example to copy, so its syntax has to work.
+        #expect(try await host.list(Things.CommandID.quickAdd).searchPlaceholder == "明日 牛乳を買う @買い物 #家 // オーツミルク")
+        let typed = try await host.list(Things.CommandID.quickAdd, query: "明日 牛乳を買う #家 // オーツミルク")
+        #expect(typed.items.first?.title == "「牛乳を買う」を追加")
+    }
 }

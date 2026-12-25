@@ -185,4 +185,16 @@ struct ShottrTests {
         #expect(area.title == "区域截图")
         #expect(area.section == "截图")
     }
+
+    @Test("Japanese translates titles, sections, and filters, and Japanese words find the actions")
+    func japanese() async throws {
+        let prism = try await PrismTestHost(Shottr(opener: FakeShottrOpener()), language: "ja")
+        let list = try await prism.list(Shottr.CommandID.actions)
+
+        #expect(list.searchPlaceholder == "Shottrのアクションを検索…")
+        #expect(list.filters.map(\.title) == ["撮影", "ツール"])
+        let area = try #require(list.items.first { $0.id == ShottrAction.area.rawValue })
+        #expect(area.title == "範囲を撮影")
+        #expect(area.keywords.contains("スクショ"))
+    }
 }
