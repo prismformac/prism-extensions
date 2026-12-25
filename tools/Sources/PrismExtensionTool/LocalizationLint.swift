@@ -8,11 +8,11 @@ import PrismExtensionProtocol
 /// except in Prism's own extensions, which ship in every language Prism does.
 enum LocalizationLint {
     /// The languages Prism ships in. Others are kept but not shown yet.
-    static let prismLanguages: Set<String> = ["en", "zh-Hans", "zh-Hant"]
+    static let prismLanguages: Set<String> = ["en", "zh-Hans", "zh-Hant", "ja"]
 
     /// The translations a first-party (`prism.`) extension must carry in full.
     static func requiredLanguages(of manifest: ExtensionManifest) -> [String] {
-        manifest.id.isFirstParty ? ["zh-Hans", "zh-Hant"] : []
+        manifest.id.isFirstParty ? ["zh-Hans", "zh-Hant", "ja"] : []
     }
 
     struct Report {
