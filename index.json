@@ -72,6 +72,49 @@
         },
         "id" : "prism.1password",
         "localizations" : {
+          "ja" : {
+            "commands" : {
+              "generate" : {
+                "keywords" : [
+                  "パスワード生成",
+                  "ランダム",
+                  "新しいパスワード",
+                  "パスワードを作成",
+                  "ぱすわーどをせいせい",
+                  "pasuwado",
+                  "seisei"
+                ],
+                "subtitle" : "1Password",
+                "title" : "パスワードを生成"
+              },
+              "search" : {
+                "keywords" : [
+                  "パスワード",
+                  "ログイン",
+                  "保管庫",
+                  "ワンタイムパスワード",
+                  "認証コード",
+                  "ぱすわーど",
+                  "pasuwado",
+                  "kensaku"
+                ],
+                "subtitle" : "1Password",
+                "title" : "1Passwordを検索"
+              }
+            },
+            "description" : "1Password CLIを通じて1Passwordのアイテムを検索し、パスワードやワンタイムパスワードをペーストしたり、新しいパスワードを生成したりできます。",
+            "name" : "1Password",
+            "preferences" : {
+              "cliPath" : {
+                "caption" : "空欄にすると、PATH、/usr/local/bin、/opt/homebrew/binからopを探します。",
+                "title" : "1Password CLIのパス"
+              },
+              "returnPastes" : {
+                "caption" : "Returnキーを押すと、Prismを開く前に使っていたアプリにログインのパスワードをペーストします。オフにすると、Returnキーでコピー、⌘⇧Vでペーストになります。",
+                "title" : "Returnキーでペースト"
+              }
+            }
+          },
           "zh-Hans" : {
             "commands" : {
               "generate" : {
@@ -175,18 +218,18 @@
         "tasks" : [
 
         ],
-        "version" : "1.2.1",
+        "version" : "1.3.0",
         "widgets" : [
 
         ]
       },
       "package" : {
-        "sha256" : "ca27de203435fd13ab8c7fe48d2a0dd80edafbc20f49eee521e6e0248e400d47",
-        "size" : 1892083,
-        "url" : "https://github.com/prismformac/prism-extensions/releases/download/prism.1password%401.2.1/prism.1password-1.2.1.prismextension"
+        "sha256" : "cd46dba338ae10380096c60479936fe901d00e38f09be0bf90415018e787416a",
+        "size" : 1895444,
+        "url" : "https://github.com/prismformac/prism-extensions/releases/download/prism.1password%401.3.0/prism.1password-1.3.0.prismextension"
       },
-      "publishedAt" : 1797315464,
-      "releaseNotes" : "- The app’s icon now shows in the Gallery, root search, and Settings even when the app is not installed.",
+      "publishedAt" : 1798701695,
+      "releaseNotes" : "- In Japanese, everything is in Japanese, in the words 1Password itself uses.\n  Japanese words such as パスワード find the commands in search.",
       "sourceURL" : "https://github.com/prismformac/prism-extensions/tree/main/extensions/1password"
     },
     {
@@ -231,6 +274,67 @@
         },
         "id" : "prism.agent-usage",
         "localizations" : {
+          "ja" : {
+            "commands" : {
+              "usage" : {
+                "keywords" : [
+                  "使用量",
+                  "利用枠",
+                  "上限",
+                  "残量",
+                  "AIエージェント",
+                  "えーじぇんとしようりょう",
+                  "ejento",
+                  "shiyoryo"
+                ],
+                "subtitle" : "AIの利用枠",
+                "title" : "エージェント使用量"
+              }
+            },
+            "description" : "AIコーディングエージェント（Codex、Claude、Grok、Amp、Antigravity、Devin、Z.ai）の利用枠を、ランチャーとウィジェットで確認できます。",
+            "name" : "エージェント使用量",
+            "preferences" : {
+              "agents" : {
+                "caption" : "ドラッグして並べ替えます。ウィジェットには、オンになっている最初の1つまたは2つのエージェントが表示されます。「設定済み」は、そのエージェントのログイン情報またはキーがすでにこのMacにあることを示します。それ以外のエージェントは、それぞれのCLIでサインインしてください。",
+                "title" : "表示するエージェント"
+              },
+              "showsRemaining" : {
+                "caption" : "オフにすると、各期間の使用済みの割合を表示します。",
+                "title" : "残りの利用枠を表示"
+              },
+              "zaiKey" : {
+                "caption" : "Z.aiにのみ送信されます。空欄にすると、ZAI_API_KEY、~/.config/zai/key.json、またはz.aiに向けたClaude Codeトークンを使います。",
+                "title" : "APIキー"
+              }
+            },
+            "sections" : {
+              "Agents" : "エージェント",
+              "Display" : "表示",
+              "Z.ai" : "Z.ai"
+            },
+            "widgets" : {
+              "bars" : {
+                "subtitle" : "2つのエージェントの利用枠をラベル付きのバーで表示",
+                "title" : "AI使用量（バー）"
+              },
+              "numbers" : {
+                "subtitle" : "2つのエージェントの利用枠を数値で表示",
+                "title" : "AI使用量（数値×2）"
+              },
+              "rings" : {
+                "subtitle" : "2つのエージェントの利用枠をリングで表示",
+                "title" : "AI使用量（リング×2）"
+              },
+              "singleNumber" : {
+                "subtitle" : "最初のエージェントの利用枠",
+                "title" : "AI使用量（数値）"
+              },
+              "singleRing" : {
+                "subtitle" : "最初のエージェントの利用枠をリングで表示",
+                "title" : "AI使用量（リング）"
+              }
+            }
+          },
           "zh-Hans" : {
             "commands" : {
               "usage" : {
@@ -379,7 +483,7 @@
         "tasks" : [
 
         ],
-        "version" : "1.3.4",
+        "version" : "1.4.0",
         "widgets" : [
           {
             "id" : "numbers",
@@ -414,12 +518,12 @@
         ]
       },
       "package" : {
-        "sha256" : "269619ce79fd6d562f85fa840a447ecb7eae5fbcbf9d5e67f46069ac37ed53a2",
-        "size" : 2468662,
-        "url" : "https://github.com/prismformac/prism-extensions/releases/download/prism.agent-usage%401.3.4/prism.agent-usage-1.3.4.prismextension"
+        "sha256" : "5bf55d8782b8722cd60a6c6f87b9588b8d14cf3d7ae177b9f2e353887ffa3dfd",
+        "size" : 2473731,
+        "url" : "https://github.com/prismformac/prism-extensions/releases/download/prism.agent-usage%401.4.0/prism.agent-usage-1.4.0.prismextension"
       },
-      "publishedAt" : 1797315508,
-      "releaseNotes" : "- Updated Antigravity quota refresh to use `agy usage --json` directly without starting a CLI conversation, falling back to `agy -p /usage` on older `agy` releases.\n- Updated Antigravity quota labels (`Gemini 5h`, `Gemini Weekly`, `Claude & GPT 5h`, `Claude & GPT Weekly`), added per-group model lists from `agy usage` in the detail view, and dynamically surface any additional groups or buckets `agy usage` returns.\n- Reduced Claude rate-limit errors by caching account profile lookups for an hour, throttling automatic Claude refreshes to two minutes, skipping requests for locally expired tokens, and persisting 429 cooldown windows (honoring `Retry-After`) across restarts.\n- Added Claude Ultra plan support and labeled Enterprise extra usage as Spend.",
+      "publishedAt" : 1798701790,
+      "releaseNotes" : "- In Japanese, everything is in Japanese: the command, settings, the list,\n  messages, and the widgets. Japanese words such as 利用枠 find it in search.",
       "sourceURL" : "https://github.com/prismformac/prism-extensions/tree/main/extensions/agent-usage"
     },
     {
@@ -468,6 +572,33 @@
         },
         "id" : "prism.antigravity",
         "localizations" : {
+          "ja" : {
+            "commands" : {
+              "recent-projects" : {
+                "keywords" : [
+                  "プロジェクト",
+                  "最近",
+                  "プロジェクトを開く",
+                  "ワークスペース",
+                  "フォルダ",
+                  "リモート",
+                  "さいきんつかったぷろじぇくと",
+                  "saikin",
+                  "purojekuto"
+                ],
+                "subtitle" : "Antigravity",
+                "title" : "最近使ったプロジェクト"
+              }
+            },
+            "description" : "AntigravityのプロジェクトとリモートSSHホストをすばやく見つけて開きます。",
+            "name" : "Antigravity",
+            "preferences" : {
+              "antigravityApp" : {
+                "caption" : "空欄にすると、デフォルトのAntigravityでプロジェクトを開きます（例: /Applications/Antigravity Insiders.app）。",
+                "title" : "Antigravityアプリのパス"
+              }
+            }
+          },
           "zh-Hans" : {
             "commands" : {
               "recent-projects" : {
@@ -543,18 +674,18 @@
         "tasks" : [
 
         ],
-        "version" : "1.0.1",
+        "version" : "1.1.0",
         "widgets" : [
 
         ]
       },
       "package" : {
-        "sha256" : "b7d23f4a289ed9577d8951e4fd43503cf28f25da7c520299df342314a304da56",
-        "size" : 1765855,
-        "url" : "https://github.com/prismformac/prism-extensions/releases/download/prism.antigravity%401.0.1/prism.antigravity-1.0.1.prismextension"
+        "sha256" : "03e1ad5bd61f09d31c9ae8447844cf6b6042d644a0217ae1172aca7ddfd3f082",
+        "size" : 1767727,
+        "url" : "https://github.com/prismformac/prism-extensions/releases/download/prism.antigravity%401.1.0/prism.antigravity-1.1.0.prismextension"
       },
-      "publishedAt" : 1797315543,
-      "releaseNotes" : "- The app’s icon now shows in the Gallery, root search, and Settings even when the app is not installed.",
+      "publishedAt" : 1798701857,
+      "releaseNotes" : "- In Japanese, everything is in Japanese: commands, settings, lists, actions,\n  and messages. Japanese words find the commands in search.",
       "sourceURL" : "https://github.com/prismformac/prism-extensions/tree/main/extensions/antigravity"
     },
     {
@@ -603,6 +734,29 @@
         },
         "id" : "prism.apple-notes",
         "localizations" : {
+          "ja" : {
+            "commands" : {
+              "search-notes" : {
+                "keywords" : [
+                  "メモ",
+                  "ノート",
+                  "メモを探す",
+                  "めもをけんさく",
+                  "memo",
+                  "kensaku"
+                ],
+                "subtitle" : "メモ",
+                "title" : "メモを検索"
+              }
+            },
+            "description" : "Appleの「メモ」をタイトル、フォルダ、内容、タグ、ピンインで検索し、「メモ」で開きます。",
+            "folders" : {
+              "notes" : {
+                "reason" : "この拡張機能は、このフォルダにあるメモを検索します。メモを変更することはありません。"
+              }
+            },
+            "name" : "メモ"
+          },
           "zh-Hans" : {
             "commands" : {
               "search-notes" : {
@@ -656,18 +810,18 @@
         "tasks" : [
 
         ],
-        "version" : "1.3.1",
+        "version" : "1.4.0",
         "widgets" : [
 
         ]
       },
       "package" : {
-        "sha256" : "cd951ead5852c4805501d6743dec569f79b89645d5fb5a138b4b13860fdad501",
-        "size" : 1604597,
-        "url" : "https://github.com/prismformac/prism-extensions/releases/download/prism.apple-notes%401.3.1/prism.apple-notes-1.3.1.prismextension"
+        "sha256" : "11eabed065143af1b9738c6bb96500d82fa1639183ca5fdafa262ef9f8bf3e35",
+        "size" : 1606272,
+        "url" : "https://github.com/prismformac/prism-extensions/releases/download/prism.apple-notes%401.4.0/prism.apple-notes-1.4.0.prismextension"
       },
-      "publishedAt" : 1797315574,
-      "releaseNotes" : "- Ships the app’s icon with the extension, so it looks the same in the Gallery, root search, and Settings.",
+      "publishedAt" : 1798701910,
+      "releaseNotes" : "- In Japanese, everything is in Japanese: commands, settings, lists, actions,\n  and messages. Japanese words find the commands in search.",
       "sourceURL" : "https://github.com/prismformac/prism-extensions/tree/main/extensions/apple-notes"
     },
     {
@@ -759,6 +913,55 @@
         },
         "id" : "prism.bear",
         "localizations" : {
+          "ja" : {
+            "commands" : {
+              "new-note-from-clipboard" : {
+                "keywords" : [
+                  "新規ノート",
+                  "ノートを作成",
+                  "クリップボード",
+                  "ペースト",
+                  "しんきのーと",
+                  "kurippubodo",
+                  "shinki"
+                ],
+                "subtitle" : "Bear",
+                "title" : "クリップボードから新規ノート"
+              },
+              "search-notes" : {
+                "keywords" : [
+                  "ノート",
+                  "メモ",
+                  "ノートを探す",
+                  "のーとをけんさく",
+                  "noto",
+                  "memo",
+                  "kensaku"
+                ],
+                "subtitle" : "Bear",
+                "title" : "Bearのノートを検索"
+              },
+              "search-tags" : {
+                "keywords" : [
+                  "タグ",
+                  "ハッシュタグ",
+                  "タグを探す",
+                  "たぐをけんさく",
+                  "tagu",
+                  "kensaku"
+                ],
+                "subtitle" : "Bear",
+                "title" : "Bearのタグを検索"
+              }
+            },
+            "description" : "Bearのノートとタグをタイトル、内容、タグ、ピンインで検索し、Markdownをプレビューして、Bearで開きます。",
+            "folders" : {
+              "bear" : {
+                "reason" : "この拡張機能は、このフォルダにあるBearのノートとタグを検索します。それらを変更することはありません。"
+              }
+            },
+            "name" : "Bear"
+          },
           "zh-Hans" : {
             "commands" : {
               "new-note-from-clipboard" : {
@@ -872,18 +1075,18 @@
         "tasks" : [
 
         ],
-        "version" : "1.0.1",
+        "version" : "1.1.0",
         "widgets" : [
 
         ]
       },
       "package" : {
-        "sha256" : "91e4ad526860e502398bdf04b65c8749226076ce92d59fc0ded13715941a843a",
-        "size" : 1837357,
-        "url" : "https://github.com/prismformac/prism-extensions/releases/download/prism.bear%401.0.1/prism.bear-1.0.1.prismextension"
+        "sha256" : "68c01324175085dc7dbf12b88657ba60fb1938369172783da8640d90597ea9f3",
+        "size" : 1840053,
+        "url" : "https://github.com/prismformac/prism-extensions/releases/download/prism.bear%401.1.0/prism.bear-1.1.0.prismextension"
       },
-      "publishedAt" : 1797315644,
-      "releaseNotes" : "- The app’s icon now shows in the Gallery, root search, and Settings even when the app is not installed.",
+      "publishedAt" : 1798702023,
+      "releaseNotes" : "- In Japanese, everything is in Japanese: commands, settings, lists, actions,\n  and messages. Japanese words find the commands in search.",
       "sourceURL" : "https://github.com/prismformac/prism-extensions/tree/main/extensions/bear"
     },
     {
@@ -970,6 +1173,73 @@
         },
         "id" : "prism.caffeinate",
         "localizations" : {
+          "ja" : {
+            "commands" : {
+              "caffeinate" : {
+                "keywords" : [
+                  "スリープ防止",
+                  "スリープさせない",
+                  "スリープしない",
+                  "カフェイン",
+                  "こーひーをのむ",
+                  "kohi",
+                  "suripuboushi"
+                ],
+                "subtitle" : "コーヒー",
+                "title" : "コーヒーを飲む"
+              },
+              "caffeinate-status" : {
+                "keywords" : [
+                  "スリープ防止の状態",
+                  "スリープ",
+                  "カフェイン",
+                  "こーひーのききめ",
+                  "kohi",
+                  "kikime"
+                ],
+                "subtitle" : "コーヒー",
+                "title" : "コーヒーの効き目"
+              },
+              "decaffeinate" : {
+                "keywords" : [
+                  "スリープを許可",
+                  "スリープ防止を停止",
+                  "カフェイン",
+                  "こーひーをかたづける",
+                  "kohi",
+                  "katazukeru"
+                ],
+                "subtitle" : "コーヒー",
+                "title" : "コーヒーを片付ける"
+              },
+              "toggle-caffeinate" : {
+                "keywords" : [
+                  "スリープ防止",
+                  "スリープを許可",
+                  "切り替え",
+                  "カフェイン",
+                  "kohi",
+                  "kirikae"
+                ],
+                "subtitle" : "コーヒー",
+                "title" : "コーヒーのオン/オフ"
+              }
+            },
+            "description" : "Macにコーヒーを一杯。ランチャー、ホットキー、ウィジェットから、Macを起こしたままにできます。",
+            "name" : "Caffeinate",
+            "preferences" : {
+              "preventDiskSleep" : {
+                "caption" : "次にコーヒーを飲むときから、ディスクもアイドル時にスリープしなくなります。画面のロックや、ふたを閉じたときのスリープは防ぎません。",
+                "title" : "ディスクも眠らせない"
+              }
+            },
+            "widgets" : {
+              "toggle" : {
+                "subtitle" : "Macにコーヒーを一杯",
+                "title" : "Caffeinate"
+              }
+            }
+          },
           "zh-Hans" : {
             "commands" : {
               "caffeinate" : {
@@ -1117,7 +1387,7 @@
             "survivesHost" : true
           }
         ],
-        "version" : "1.3.0",
+        "version" : "1.4.0",
         "widgets" : [
           {
             "id" : "toggle",
@@ -1128,12 +1398,12 @@
         ]
       },
       "package" : {
-        "sha256" : "6f37e4dc11a151bfaaaa36b10424a238011dfbd9e1bee091a771d292c677a554",
-        "size" : 1103812,
-        "url" : "https://github.com/natsustan/prism-extensions/releases/download/prism.caffeinate%401.3.0/prism.caffeinate-1.3.0.prismextension"
+        "sha256" : "5763ddd7d013c2b4d171d7c604734438312d431ea1872ffe730e666b676214ee",
+        "size" : 1437979,
+        "url" : "https://github.com/prismformac/prism-extensions/releases/download/prism.caffeinate%401.4.0/prism.caffeinate-1.4.0.prismextension"
       },
-      "publishedAt" : 1793691337,
-      "releaseNotes" : "- In Simplified or Traditional Chinese, the messages, the status row, and the\n  widget are in Chinese too, coffee jokes included.",
+      "publishedAt" : 1798702070,
+      "releaseNotes" : "- In Japanese, everything is in Japanese, coffee jokes included: commands, the\n  setting, messages, the status row, and the widget. Japanese words such as\n  スリープ防止 find its commands in search.",
       "sourceURL" : "https://github.com/prismformac/prism-extensions/tree/main/extensions/caffeinate"
     },
     {
@@ -1181,6 +1451,28 @@
         },
         "id" : "prism.chinese-numbers",
         "localizations" : {
+          "ja" : {
+            "commands" : {
+              "convert" : {
+                "keywords" : [
+                  "漢数字",
+                  "大字",
+                  "金額",
+                  "人民元",
+                  "アラビア数字",
+                  "ちゅうごくごのすうじ",
+                  "かんすうじ",
+                  "chugokugo",
+                  "kansuji",
+                  "daiji"
+                ],
+                "subtitle" : "中国語の数字",
+                "title" : "中国語の数字に変換"
+              }
+            },
+            "description" : "数字を中国語の小写、大写、金額の大写で書き表し、中国語の数字をアラビア数字に戻すこともできます。",
+            "name" : "中国語の数字"
+          },
           "zh-Hans" : {
             "commands" : {
               "convert" : {
@@ -1229,18 +1521,18 @@
         "tasks" : [
 
         ],
-        "version" : "1.2.1",
+        "version" : "1.3.0",
         "widgets" : [
 
         ]
       },
       "package" : {
-        "sha256" : "52e382afd2320d9cadc492d8a1db98f82b8658c958120dd24377798f9259e14b",
-        "size" : 1132257,
-        "url" : "https://github.com/natsustan/prism-extensions/releases/download/prism.chinese-numbers%401.2.1/prism.chinese-numbers-1.2.1.prismextension"
+        "sha256" : "34400c3d0f410640295838ab5e5e030392247cdf775b921e3a64b0fa4cf7080e",
+        "size" : 1457945,
+        "url" : "https://github.com/prismformac/prism-extensions/releases/download/prism.chinese-numbers%401.3.0/prism.chinese-numbers-1.3.0.prismextension"
       },
-      "publishedAt" : 1795663765,
-      "releaseNotes" : "- Amounts ending in 角 no longer append 整 (for example, `12.3` becomes 壹拾贰元叁角); whole-yuan amounts still end in 整.",
+      "publishedAt" : 1798702125,
+      "releaseNotes" : "- In Japanese, everything is in Japanese: commands, settings, lists, actions,\n  and messages. Japanese words find the commands in search.",
       "sourceURL" : "https://github.com/prismformac/prism-extensions/tree/main/extensions/chinese-numbers"
     },
     {
@@ -1316,6 +1608,56 @@
         },
         "id" : "prism.color-picker",
         "localizations" : {
+          "ja" : {
+            "commands" : {
+              "colors" : {
+                "keywords" : [
+                  "保存した色",
+                  "お気に入りの色",
+                  "履歴",
+                  "パレット",
+                  "色",
+                  "いろ",
+                  "kara",
+                  "iro"
+                ],
+                "subtitle" : "カラーピッカー",
+                "title" : "カラー"
+              },
+              "convert-color" : {
+                "keywords" : [
+                  "カラー変換",
+                  "色の名前",
+                  "カラーコード",
+                  "いろをへんかん",
+                  "iro",
+                  "henkan"
+                ],
+                "subtitle" : "カラーピッカー",
+                "title" : "色を変換"
+              },
+              "pick-color" : {
+                "keywords" : [
+                  "カラーピッカー",
+                  "スポイト",
+                  "画面の色",
+                  "色を選ぶ",
+                  "いろをしゅとく",
+                  "iro",
+                  "supoito"
+                ],
+                "title" : "色を取得"
+              }
+            },
+            "description" : "画面上のどこからでも色を取得して保存し、HEX、RGB、HSL、OKLCH、LCH、Display P3、SwiftUIの形式でコピーできます。",
+            "name" : "カラーピッカー",
+            "preferences" : {
+              "formats" : {
+                "caption" : "ドラッグして並べ替えます。「色を取得」はオンになっている最初の形式でコピーし、保存した色ではオンになっているすべての形式を選べます。",
+                "title" : "形式"
+              }
+            }
+          },
           "zh-Hans" : {
             "commands" : {
               "colors" : {
@@ -1420,18 +1762,18 @@
         "tasks" : [
 
         ],
-        "version" : "1.2.0",
+        "version" : "1.3.0",
         "widgets" : [
 
         ]
       },
       "package" : {
-        "sha256" : "6bf18c605ccc0fe268f8ae269f82860ea2ef07af92eb288cef4dbb1d93620cd1",
-        "size" : 1211842,
-        "url" : "https://github.com/natsustan/prism-extensions/releases/download/prism.color-picker%401.2.0/prism.color-picker-1.2.0.prismextension"
+        "sha256" : "cd9c8b15e60b1c98ece1769871122dc8d31edb9a2bd99a54ac755ed1287869af",
+        "size" : 1546069,
+        "url" : "https://github.com/prismformac/prism-extensions/releases/download/prism.color-picker%401.3.0/prism.color-picker-1.3.0.prismextension"
       },
-      "publishedAt" : 1793691417,
-      "releaseNotes" : "- In Simplified or Traditional Chinese, sections, actions, messages, and the\n  detail pane are in Chinese too. CSS color names and format names stay as\n  they are written in code.",
+      "publishedAt" : 1798702196,
+      "releaseNotes" : "- In Japanese, everything is in Japanese: commands, settings, lists, actions,\n  and messages. Japanese words find the commands in search.",
       "sourceURL" : "https://github.com/prismformac/prism-extensions/tree/main/extensions/color-picker"
     },
     {
@@ -1529,6 +1871,74 @@
         },
         "id" : "prism.github",
         "localizations" : {
+          "ja" : {
+            "commands" : {
+              "issues" : {
+                "keywords" : [
+                  "イシュー",
+                  "課題",
+                  "バグ",
+                  "不具合",
+                  "じぶんのいしゅー",
+                  "ishu",
+                  "kadai"
+                ],
+                "subtitle" : "GitHub",
+                "title" : "自分のIssue"
+              },
+              "notifications" : {
+                "keywords" : [
+                  "通知",
+                  "未読",
+                  "受信箱",
+                  "つうち",
+                  "tsuchi"
+                ],
+                "subtitle" : "GitHub",
+                "title" : "GitHubの通知"
+              },
+              "pull-requests" : {
+                "keywords" : [
+                  "プルリク",
+                  "プルリクエスト",
+                  "PR",
+                  "コードレビュー",
+                  "レビュー",
+                  "じぶんのぷるりくえすと",
+                  "pururiku",
+                  "rebyu"
+                ],
+                "subtitle" : "GitHub",
+                "title" : "自分のプルリクエスト"
+              },
+              "repositories" : {
+                "keywords" : [
+                  "リポジトリ",
+                  "レポジトリ",
+                  "スター",
+                  "りぽじとり",
+                  "ripojitori"
+                ],
+                "subtitle" : "GitHub",
+                "title" : "GitHubのリポジトリ"
+              }
+            },
+            "description" : "GitHub.comまたはGitHub Enterpriseの通知、プルリクエスト、Issue、リポジトリを表示します。",
+            "name" : "GitHub",
+            "preferences" : {
+              "server" : {
+                "caption" : "https://github.comのままにするか、GitHub Enterprise Serverのアドレスを入力してください。",
+                "title" : "サーバー"
+              },
+              "token" : {
+                "caption" : "repo、read:org、notificationsスコープを付けたclassicトークンです。お使いのGitHubサーバーにのみ送信されます。空欄にすると、GitHub CLI（gh）のログイン情報を使います。",
+                "title" : "Personal Access Token"
+              }
+            },
+            "sections" : {
+              "Account" : "アカウント"
+            }
+          },
           "zh-Hans" : {
             "commands" : {
               "issues" : {
@@ -1668,18 +2078,18 @@
         "tasks" : [
 
         ],
-        "version" : "1.2.0",
+        "version" : "1.3.0",
         "widgets" : [
 
         ]
       },
       "package" : {
-        "sha256" : "2e70c1fdf974eb914578d4d7b2b4b27a7af611778d1e76a17d9c4204fdeb0dab",
-        "size" : 1392845,
-        "url" : "https://github.com/natsustan/prism-extensions/releases/download/prism.github%401.2.0/prism.github-1.2.0.prismextension"
+        "sha256" : "6446b4463d7878174e71998dc2f92b984ac1a2a2f9fbb4be0724c93d40f625d4",
+        "size" : 1726700,
+        "url" : "https://github.com/prismformac/prism-extensions/releases/download/prism.github%401.3.0/prism.github-1.3.0.prismextension"
       },
-      "publishedAt" : 1793691454,
-      "releaseNotes" : "- In Simplified or Traditional Chinese, filters, sections, notification\n  reasons, ages, actions, setup rows, and messages are in Chinese too. PR,\n  Issue, and Token stay as developers say them.",
+      "publishedAt" : 1798702264,
+      "releaseNotes" : "- In Japanese, everything is in Japanese: commands, settings, lists, actions,\n  and messages. Japanese words find the commands in search.",
       "sourceURL" : "https://github.com/prismformac/prism-extensions/tree/main/extensions/github"
     },
     {
@@ -1726,6 +2136,33 @@
         },
         "id" : "prism.kill-process",
         "localizations" : {
+          "ja" : {
+            "commands" : {
+              "kill-process" : {
+                "keywords" : [
+                  "プロセス",
+                  "強制終了",
+                  "アクティビティモニタ",
+                  "タスクマネージャ",
+                  "メモリ",
+                  "再起動",
+                  "ぷろせすをしゅうりょう",
+                  "purosesu",
+                  "shuryo",
+                  "kyoseishuryo"
+                ],
+                "title" : "プロセスを終了"
+              }
+            },
+            "description" : "実行中のアプリとプロセスをCPU使用率やメモリ使用量で探し、終了または再起動します。",
+            "name" : "プロセスを終了",
+            "preferences" : {
+              "closeAfterKill" : {
+                "caption" : "プロセスを終了または再起動したあと、ランチャーを閉じて結果を表示します。オフにすると、リストは開いたまま更新されます。",
+                "title" : "終了後にランチャーを閉じる"
+              }
+            }
+          },
           "zh-Hans" : {
             "commands" : {
               "kill-process" : {
@@ -1791,18 +2228,18 @@
         "tasks" : [
 
         ],
-        "version" : "1.0.0",
+        "version" : "1.1.0",
         "widgets" : [
 
         ]
       },
       "package" : {
-        "sha256" : "a8d34daea148670afc713006a5cf372bf25ead6187631db1a44c5a5809162b62",
-        "size" : 1297234,
-        "url" : "https://github.com/natsustan/prism-extensions/releases/download/prism.kill-process%401.0.0/prism.kill-process-1.0.0.prismextension"
+        "sha256" : "549cc379d14e70af0e0aaf7aafe6910c21fdc085f2868b19ae59b18da3372295",
+        "size" : 1625681,
+        "url" : "https://github.com/prismformac/prism-extensions/releases/download/prism.kill-process%401.1.0/prism.kill-process-1.1.0.prismextension"
       },
-      "publishedAt" : 1795350315,
-      "releaseNotes" : "- Kill Process lists running apps and processes in a full-width list showing both CPU and memory usage, with ⌘P sorting between CPU Usage and Memory Usage.\n- Groups each app bundle’s helper processes under the app by default, with ⇧⌘G to toggle between grouped apps and individual processes.\n- Kill, Force Kill, Restart, Force Restart, Kill All, and Force Kill All confirm before signalling and verify process identity (PID and start time) so stale rows never hit reused PIDs.\n- Show in Finder and a Copy submenu (path, PID, and `sudo kill` commands for other users’ processes).\n- Full Simplified Chinese and Traditional Chinese translations for the manifest, filters, actions, confirmations, and messages.",
+      "publishedAt" : 1798702324,
+      "releaseNotes" : "- In Japanese, everything is in Japanese: commands, settings, lists, actions,\n  and messages. Japanese words find the commands in search.",
       "sourceURL" : "https://github.com/prismformac/prism-extensions/tree/main/extensions/kill-process"
     },
     {
@@ -1850,6 +2287,31 @@
         },
         "id" : "prism.lorem-ipsum",
         "localizations" : {
+          "ja" : {
+            "commands" : {
+              "generate" : {
+                "keywords" : [
+                  "ダミーテキスト",
+                  "ダミー文章",
+                  "仮テキスト",
+                  "段落",
+                  "文章",
+                  "だみーてきすと",
+                  "dami",
+                  "seisei"
+                ],
+                "title" : "Lorem Ipsumを生成"
+              }
+            },
+            "description" : "ラテン語、中国語、日本語、韓国語、ドイツ語、フランス語のダミーテキストを、段落、文、単語の単位でペーストします。",
+            "name" : "Lorem Ipsum",
+            "preferences" : {
+              "startsWithLorem" : {
+                "caption" : "ラテン語のテキストを「Lorem ipsum dolor sit amet, consectetur adipiscing elit.」で始めます。",
+                "title" : "「Lorem ipsum」で始める"
+              }
+            }
+          },
           "zh-Hans" : {
             "commands" : {
               "generate" : {
@@ -1911,18 +2373,18 @@
         "tasks" : [
 
         ],
-        "version" : "1.2.0",
+        "version" : "1.3.0",
         "widgets" : [
 
         ]
       },
       "package" : {
-        "sha256" : "511af0aac03bec7f13c5fa61cc3510182378f88208a1d4de92dd9d74e33c6b7c",
-        "size" : 1147213,
-        "url" : "https://github.com/natsustan/prism-extensions/releases/download/prism.lorem-ipsum%401.2.0/prism.lorem-ipsum-1.2.0.prismextension"
+        "sha256" : "9118ab04cf9c0cf17c6915a94ea2a6acfe5ed7c8cd0c78f381258b46e5b5a1e2",
+        "size" : 1482689,
+        "url" : "https://github.com/prismformac/prism-extensions/releases/download/prism.lorem-ipsum%401.3.0/prism.lorem-ipsum-1.3.0.prismextension"
       },
-      "publishedAt" : 1793691499,
-      "releaseNotes" : "- In Simplified or Traditional Chinese, rows, actions, messages, and the\n  detail pane are in Chinese too (3 段, 已拷贝 3 句). The generated text is\n  unchanged.",
+      "publishedAt" : 1798702378,
+      "releaseNotes" : "- In Japanese, everything is in Japanese: commands, settings, lists, actions,\n  and messages. Japanese words find the commands in search.",
       "sourceURL" : "https://github.com/prismformac/prism-extensions/tree/main/extensions/lorem-ipsum"
     },
     {
@@ -1967,6 +2429,32 @@
         },
         "id" : "prism.port-manager",
         "localizations" : {
+          "ja" : {
+            "commands" : {
+              "open-ports" : {
+                "keywords" : [
+                  "ポート",
+                  "待ち受け",
+                  "リッスン",
+                  "ポートを解放",
+                  "使用中のポート",
+                  "ひらいているぽーと",
+                  "poto",
+                  "hiraiteiru"
+                ],
+                "subtitle" : "ポートマネージャ",
+                "title" : "開いているポート"
+              }
+            },
+            "description" : "どのプログラムがどのTCPポートで待ち受けているか、各ポートにどこから接続できるかを確認し、ポートを使っているプロセスを終了できます。",
+            "name" : "ポートマネージャ",
+            "preferences" : {
+              "portNames" : {
+                "caption" : "よく使うポートの横に表示する名前を、カンマで区切って入力します。例: 「3000 Web, 5432 Postgres」。",
+                "title" : "ポートの名前"
+              }
+            }
+          },
           "zh-Hans" : {
             "commands" : {
               "open-ports" : {
@@ -2033,18 +2521,18 @@
         "tasks" : [
 
         ],
-        "version" : "1.2.0",
+        "version" : "1.3.0",
         "widgets" : [
 
         ]
       },
       "package" : {
-        "sha256" : "efd147f33b51fec40a695981afdcd9e363ce76786e586fd404404f00e5ffe1f9",
-        "size" : 1272072,
-        "url" : "https://github.com/natsustan/prism-extensions/releases/download/prism.port-manager%401.2.0/prism.port-manager-1.2.0.prismextension"
+        "sha256" : "da9e3fea06d3c2022389bb7de1b978ba97be32c832719bf04ae9ed60313b77b9",
+        "size" : 1607978,
+        "url" : "https://github.com/prismformac/prism-extensions/releases/download/prism.port-manager%401.3.0/prism.port-manager-1.3.0.prismextension"
       },
-      "publishedAt" : 1793691553,
-      "releaseNotes" : "- In Simplified or Traditional Chinese, filters, actions, confirmations, the\n  detail pane, and messages are in Chinese too.",
+      "publishedAt" : 1798702426,
+      "releaseNotes" : "- In Japanese, everything is in Japanese: commands, settings, lists, actions,\n  and messages. Japanese words find the commands in search.",
       "sourceURL" : "https://github.com/prismformac/prism-extensions/tree/main/extensions/port-manager"
     },
     {
@@ -2113,6 +2601,50 @@
         },
         "id" : "prism.apple-reminders",
         "localizations" : {
+          "ja" : {
+            "commands" : {
+              "my-reminders" : {
+                "keywords" : [
+                  "リマインダー",
+                  "やること",
+                  "タスク",
+                  "チェックリスト",
+                  "じぶんのりまいんだー",
+                  "rimainda",
+                  "yarukoto",
+                  "tasuku"
+                ],
+                "subtitle" : "リマインダー",
+                "title" : "自分のリマインダー"
+              },
+              "quick-add" : {
+                "keywords" : [
+                  "新規リマインダー",
+                  "リマインダーを追加",
+                  "リマインダーを作成",
+                  "やることを追加",
+                  "くいっくついか",
+                  "rimainda",
+                  "kuikku",
+                  "tsuika"
+                ],
+                "subtitle" : "リマインダー",
+                "title" : "リマインダーをクイック追加"
+              }
+            },
+            "description" : "ランチャーからAppleの「リマインダー」を検索、実行、整理、クイック追加できます。",
+            "name" : "リマインダー",
+            "preferences" : {
+              "defaultList" : {
+                "caption" : "クイック追加で#リストを入力しなかったときに使うリストの名前です（任意）。空欄にすると、「リマインダー」のデフォルトのリストを使います。",
+                "title" : "デフォルトのリスト"
+              },
+              "showExactDueTime" : {
+                "caption" : "時刻のあるリマインダーに、相対的な時間ではなく時刻（10:00など）を表示します。",
+                "title" : "期限の時刻を表示"
+              }
+            }
+          },
           "zh-Hans" : {
             "commands" : {
               "my-reminders" : {
@@ -2229,18 +2761,18 @@
         "tasks" : [
 
         ],
-        "version" : "1.0.2",
+        "version" : "1.1.0",
         "widgets" : [
 
         ]
       },
       "package" : {
-        "sha256" : "30b7d44fc69ad2a26af3d9adf2032b64261dc3d7344b73c8770e831c60be1621",
-        "size" : 1846798,
-        "url" : "https://github.com/prismformac/prism-extensions/releases/download/prism.apple-reminders%401.0.2/prism.apple-reminders-1.0.2.prismextension"
+        "sha256" : "40214ead7b0e1112f1e8ed2a57a72d164b229de04c4cfa27b5c33e793ec172d6",
+        "size" : 1850338,
+        "url" : "https://github.com/prismformac/prism-extensions/releases/download/prism.apple-reminders%401.1.0/prism.apple-reminders-1.1.0.prismextension"
       },
-      "publishedAt" : 1797315609,
-      "releaseNotes" : "- Ships the app’s icon with the extension, so it looks the same in the Gallery, root search, and Settings.",
+      "publishedAt" : 1798701968,
+      "releaseNotes" : "- In Japanese, everything is in Japanese, in the words Reminders itself uses.\n  Japanese words such as やること find the commands in search.",
       "sourceURL" : "https://github.com/prismformac/prism-extensions/tree/main/extensions/apple-reminders"
     },
     {
@@ -2288,6 +2820,32 @@
         },
         "id" : "prism.screen-sharing",
         "localizations" : {
+          "ja" : {
+            "commands" : {
+              "connections" : {
+                "keywords" : [
+                  "画面共有",
+                  "リモートデスクトップ",
+                  "リモート操作",
+                  "ローカルネットワーク",
+                  "Macに接続",
+                  "がめんきょうゆう",
+                  "gamenkyoyu",
+                  "rimoto"
+                ],
+                "subtitle" : "画面共有",
+                "title" : "画面共有先を検索"
+              }
+            },
+            "description" : "macOSの画面共有を使って、ローカルネットワーク上のMacや保存済みのホストに接続します。",
+            "name" : "画面共有",
+            "preferences" : {
+              "savedHosts" : {
+                "caption" : "常にリストに表示するホストを、カンマまたは改行で区切って入力します（例: Mac Studio = mac-studio.local, 100.64.0.12:5900）。",
+                "title" : "保存済みのホスト"
+              }
+            }
+          },
           "zh-Hans" : {
             "commands" : {
               "connections" : {
@@ -2363,18 +2921,18 @@
         "tasks" : [
 
         ],
-        "version" : "1.0.1",
+        "version" : "1.1.0",
         "widgets" : [
 
         ]
       },
       "package" : {
-        "sha256" : "ab289a61144c6710e7387ca539af22e011fa099f5b8e4cae40503fde2674a8d5",
-        "size" : 1831733,
-        "url" : "https://github.com/prismformac/prism-extensions/releases/download/prism.screen-sharing%401.0.1/prism.screen-sharing-1.0.1.prismextension"
+        "sha256" : "6daff54673729290dc3574b4a7cbaf07702df30dbed33c4306fd060d8a85f47e",
+        "size" : 1834021,
+        "url" : "https://github.com/prismformac/prism-extensions/releases/download/prism.screen-sharing%401.1.0/prism.screen-sharing-1.1.0.prismextension"
       },
-      "publishedAt" : 1797315684,
-      "releaseNotes" : "- Ships the app’s icon with the extension, so it looks the same in the Gallery, root search, and Settings.",
+      "publishedAt" : 1798702477,
+      "releaseNotes" : "- In Japanese, everything is in Japanese: commands, settings, lists, actions,\n  and messages. Japanese words find the commands in search.",
       "sourceURL" : "https://github.com/prismformac/prism-extensions/tree/main/extensions/screen-sharing"
     },
     {
@@ -2521,6 +3079,105 @@
         },
         "id" : "prism.shottr",
         "localizations" : {
+          "ja" : {
+            "commands" : {
+              "actions" : {
+                "keywords" : [
+                  "スクリーンショット",
+                  "スクショ",
+                  "画面撮影",
+                  "キャプチャ",
+                  "文字認識",
+                  "すくりーんしょっと",
+                  "sukusho",
+                  "satsuei"
+                ],
+                "subtitle" : "Shottr",
+                "title" : "Shottrのアクション"
+              },
+              "capture-area" : {
+                "keywords" : [
+                  "スクリーンショット",
+                  "スクショ",
+                  "選択範囲",
+                  "範囲指定",
+                  "キャプチャ",
+                  "はんいをさつえい",
+                  "hani",
+                  "satsuei"
+                ],
+                "subtitle" : "Shottr",
+                "title" : "範囲を撮影"
+              },
+              "capture-fullscreen" : {
+                "keywords" : [
+                  "スクリーンショット",
+                  "スクショ",
+                  "全画面",
+                  "フルスクリーン",
+                  "キャプチャ",
+                  "がめんぜんたいをさつえい",
+                  "gamen",
+                  "zengamen",
+                  "satsuei"
+                ],
+                "subtitle" : "Shottr",
+                "title" : "画面全体を撮影"
+              },
+              "capture-ocr" : {
+                "keywords" : [
+                  "文字認識",
+                  "文字起こし",
+                  "テキスト認識",
+                  "テキストをコピー",
+                  "てきすとをよみとる",
+                  "mojininshiki",
+                  "tekisuto"
+                ],
+                "subtitle" : "Shottr",
+                "title" : "テキストを読み取る（OCR）"
+              },
+              "capture-scrolling" : {
+                "keywords" : [
+                  "スクリーンショット",
+                  "スクショ",
+                  "ページ全体",
+                  "縦長",
+                  "キャプチャ",
+                  "すくろーるさつえい",
+                  "sukuroru",
+                  "satsuei"
+                ],
+                "subtitle" : "Shottr",
+                "title" : "スクロール撮影"
+              },
+              "capture-window" : {
+                "keywords" : [
+                  "スクリーンショット",
+                  "スクショ",
+                  "ウィンドウ",
+                  "キャプチャ",
+                  "うぃんどうをさつえい",
+                  "uindou",
+                  "satsuei"
+                ],
+                "subtitle" : "Shottr",
+                "title" : "ウインドウを撮影"
+              }
+            },
+            "description" : "Shottrでのスクリーンショット、スクロール撮影、OCRによるテキストの読み取りを、PrismやShottrの行からすぐに始められます。",
+            "name" : "Shottr",
+            "preferences" : {
+              "closeBeforeCapture" : {
+                "caption" : "「Shottrのアクション」から撮影を始める前にPrismを閉じ、ランチャーがスクリーンショットに写らないようにします。",
+                "title" : "撮影前にPrismを閉じる"
+              },
+              "delaySeconds" : {
+                "caption" : "「タイマー撮影」で待つ時間です。空欄にすると、Shottrのデフォルトの3秒になります。",
+                "title" : "タイマー撮影（秒）"
+              }
+            }
+          },
           "zh-Hans" : {
             "commands" : {
               "actions" : {
@@ -2720,18 +3377,18 @@
         "tasks" : [
 
         ],
-        "version" : "1.0.1",
+        "version" : "1.1.0",
         "widgets" : [
 
         ]
       },
       "package" : {
-        "sha256" : "0a37bbb2c1c303608c2028d519df002c8a62294b9f2325c36cb9d2da32c70e5d",
-        "size" : 1628409,
-        "url" : "https://github.com/prismformac/prism-extensions/releases/download/prism.shottr%401.0.1/prism.shottr-1.0.1.prismextension"
+        "sha256" : "87f522ccefb309ebb66fad38e645b4233d47357d7d57abc4c19e2d7640cf3ac3",
+        "size" : 1632251,
+        "url" : "https://github.com/prismformac/prism-extensions/releases/download/prism.shottr%401.1.0/prism.shottr-1.1.0.prismextension"
       },
-      "publishedAt" : 1797315711,
-      "releaseNotes" : "- The app’s icon now shows in the Gallery, root search, and Settings even when the app is not installed.",
+      "publishedAt" : 1798702536,
+      "releaseNotes" : "- In Japanese, everything is in Japanese: commands, settings, actions, and\n  messages. Japanese words such as スクショ find the commands and actions in\n  search.",
       "sourceURL" : "https://github.com/prismformac/prism-extensions/tree/main/extensions/shottr"
     },
     {
@@ -2801,6 +3458,41 @@
         },
         "id" : "prism.things",
         "localizations" : {
+          "ja" : {
+            "commands" : {
+              "my-todos" : {
+                "keywords" : [
+                  "やること",
+                  "タスク",
+                  "今日",
+                  "インボックス",
+                  "トゥードゥー",
+                  "じぶんのとぅーどぅー",
+                  "やることりすと",
+                  "yarukoto",
+                  "tasuku"
+                ],
+                "subtitle" : "Things",
+                "title" : "自分のTo-Do"
+              },
+              "quick-add" : {
+                "keywords" : [
+                  "新規To-Do",
+                  "To-Doを追加",
+                  "タスクを作成",
+                  "やることを追加",
+                  "くいっくついか",
+                  "kuikku",
+                  "tsuika",
+                  "tasuku"
+                ],
+                "subtitle" : "Things",
+                "title" : "To-Doをクイック追加"
+              }
+            },
+            "description" : "ランチャーからThingsのTo-Doを検索、完了、整理、クイック追加できます。",
+            "name" : "Things"
+          },
           "zh-Hans" : {
             "commands" : {
               "my-todos" : {
@@ -2882,18 +3574,18 @@
         "tasks" : [
 
         ],
-        "version" : "1.0.1",
+        "version" : "1.1.0",
         "widgets" : [
 
         ]
       },
       "package" : {
-        "sha256" : "dba1b43f4989ae6a31cd0588557cfd1e74afc03c21cb5da147ec39dd9488c866",
-        "size" : 1884712,
-        "url" : "https://github.com/prismformac/prism-extensions/releases/download/prism.things%401.0.1/prism.things-1.0.1.prismextension"
+        "sha256" : "3c43fa76ceef12bc5ee76a71b6fb0760eed35f86516acf5345b09ca6d5e47154",
+        "size" : 1888168,
+        "url" : "https://github.com/prismformac/prism-extensions/releases/download/prism.things%401.1.0/prism.things-1.1.0.prismextension"
       },
-      "publishedAt" : 1797315748,
-      "releaseNotes" : "- The app’s icon now shows in the Gallery, root search, and Settings even when the app is not installed.",
+      "publishedAt" : 1798702596,
+      "releaseNotes" : "- In Japanese, everything is in Japanese, in the words Things itself uses.\n  Japanese words such as やること find the commands in search.",
       "sourceURL" : "https://github.com/prismformac/prism-extensions/tree/main/extensions/things"
     },
     {
@@ -2943,6 +3635,32 @@
         },
         "id" : "prism.xcode",
         "localizations" : {
+          "ja" : {
+            "commands" : {
+              "recent-projects" : {
+                "keywords" : [
+                  "プロジェクト",
+                  "最近",
+                  "プロジェクトを開く",
+                  "ワークスペース",
+                  "パッケージ",
+                  "さいきんつかったぷろじぇくと",
+                  "saikin",
+                  "purojekuto"
+                ],
+                "subtitle" : "Xcode",
+                "title" : "最近使ったプロジェクト"
+              }
+            },
+            "description" : "最近使ったXcodeのプロジェクト、ワークスペース、Swiftパッケージ、Playgroundをすばやく開きます。",
+            "name" : "Xcode",
+            "preferences" : {
+              "xcodeApp" : {
+                "caption" : "空欄にすると、デフォルトのXcodeでプロジェクトを開きます（例: /Applications/Xcode-beta.app）。",
+                "title" : "Xcodeアプリのパス"
+              }
+            }
+          },
           "zh-Hans" : {
             "commands" : {
               "recent-projects" : {
@@ -3016,18 +3734,18 @@
         "tasks" : [
 
         ],
-        "version" : "1.0.1",
+        "version" : "1.1.0",
         "widgets" : [
 
         ]
       },
       "package" : {
-        "sha256" : "0a6d997f1c2f1632c45afa2691231f0366102281acee34952c6218c7e5369849",
-        "size" : 1732071,
-        "url" : "https://github.com/prismformac/prism-extensions/releases/download/prism.xcode%401.0.1/prism.xcode-1.0.1.prismextension"
+        "sha256" : "e65ef59c26efb81cf29921a84a3d15b3cece44a4f09d270e05027fc84bd6a718",
+        "size" : 1733872,
+        "url" : "https://github.com/prismformac/prism-extensions/releases/download/prism.xcode%401.1.0/prism.xcode-1.1.0.prismextension"
       },
-      "publishedAt" : 1797315778,
-      "releaseNotes" : "- The app’s icon now shows in the Gallery, root search, and Settings even when the app is not installed.",
+      "publishedAt" : 1798702660,
+      "releaseNotes" : "- In Japanese, everything is in Japanese: commands, settings, lists, actions,\n  and messages. Japanese words find the commands in search.",
       "sourceURL" : "https://github.com/prismformac/prism-extensions/tree/main/extensions/xcode"
     },
     {
@@ -3075,6 +3793,33 @@
         },
         "id" : "prism.zed",
         "localizations" : {
+          "ja" : {
+            "commands" : {
+              "recent-projects" : {
+                "keywords" : [
+                  "プロジェクト",
+                  "最近",
+                  "プロジェクトを開く",
+                  "ワークスペース",
+                  "フォルダ",
+                  "リモート",
+                  "さいきんつかったぷろじぇくと",
+                  "saikin",
+                  "purojekuto"
+                ],
+                "subtitle" : "Zed",
+                "title" : "最近使ったプロジェクト"
+              }
+            },
+            "description" : "最近使ったZedのプロジェクト、複数フォルダのワークスペース、リモートSSHワークスペースをすばやく開きます。",
+            "name" : "Zed",
+            "preferences" : {
+              "zedApp" : {
+                "caption" : "空欄にすると、デフォルトのZedでプロジェクトを開きます（例: /Applications/Zed Preview.app）。",
+                "title" : "Zedアプリのパス"
+              }
+            }
+          },
           "zh-Hans" : {
             "commands" : {
               "recent-projects" : {
@@ -3150,23 +3895,23 @@
         "tasks" : [
 
         ],
-        "version" : "1.0.1",
+        "version" : "1.1.0",
         "widgets" : [
 
         ]
       },
       "package" : {
-        "sha256" : "fa6fdf9272b3c087eae6faf8126fd900d927c4fb8e1bf22aa128e3d37e8fc077",
-        "size" : 1764177,
-        "url" : "https://github.com/prismformac/prism-extensions/releases/download/prism.zed%401.0.1/prism.zed-1.0.1.prismextension"
+        "sha256" : "b5c43cb034d629ecc8c48fb9cc3d63930d9131115dd43bc486f9156f80d4eb09",
+        "size" : 1766121,
+        "url" : "https://github.com/prismformac/prism-extensions/releases/download/prism.zed%401.1.0/prism.zed-1.1.0.prismextension"
       },
-      "publishedAt" : 1797315809,
-      "releaseNotes" : "- The app’s icon now shows in the Gallery, root search, and Settings even when the app is not installed.",
+      "publishedAt" : 1798702711,
+      "releaseNotes" : "- In Japanese, everything is in Japanese: commands, settings, lists, actions,\n  and messages. Japanese words find the commands in search.",
       "sourceURL" : "https://github.com/prismformac/prism-extensions/tree/main/extensions/zed"
     }
   ],
   "format" : 1,
-  "generatedAt" : 1797315809,
+  "generatedAt" : 1798702711,
   "revoked" : [
 
   ]
