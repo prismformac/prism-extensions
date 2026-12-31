@@ -13,6 +13,10 @@ struct AgentUsage: PrismExtension {
         static let usage = "usage"
     }
 
+    enum WidgetID {
+        static let usage = "usage"
+    }
+
     enum PreferenceID {
         static let agents = "agents"
         static let showsRemaining = "showsRemaining"
@@ -22,6 +26,7 @@ struct AgentUsage: PrismExtension {
     enum ActionID {
         static let refresh = "refresh"
         static let copySummary = "copy-summary"
+        static let open = "open"
     }
 
     let session: AgentUsageSession

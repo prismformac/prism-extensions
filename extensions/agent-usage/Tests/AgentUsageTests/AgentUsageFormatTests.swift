@@ -157,17 +157,6 @@ struct AgentUsageFormatTests {
         #expect(!AgentUsageFormat.dateText(now.addingTimeInterval(-3_600), now: now).contains("("))
     }
 
-    @Test("a window whose reset already passed reads as due, not as one minute")
-    func resetCountdown() {
-        let now = Date(timeIntervalSince1970: 1_700_000_000)
-        #expect(AgentUsageFormat.resetCountdownText(resetsAt: now.addingTimeInterval(3 * 86_400), now: now)
-            == "3d")
-        #expect(AgentUsageFormat.resetCountdownText(resetsAt: now.addingTimeInterval(-600), now: now)
-            == "Due")
-        #expect(AgentUsageFormat.resetCountdownText(resetsAt: now.addingTimeInterval(20), now: now)
-            == "Due")
-    }
-
     @Test("meter tone warms up as the window empties")
     func meterTone() {
         #expect(AgentUsagePresentation.tone(remaining: 0.9) == .normal)

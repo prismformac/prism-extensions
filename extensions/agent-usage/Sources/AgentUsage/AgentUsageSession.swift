@@ -18,11 +18,6 @@ final class AgentUsageSession {
 
     static let cacheFileName = "cache.json"
 
-    static let widgetTemplates: [String: ExtensionWidgetTemplate] = [
-        "numbers": .quotaNumbers, "rings": .quotaRings, "bars": .quotaBars,
-        "singleNumber": .quotaNumber, "singleRing": .quotaRing,
-    ]
-
     private let makeController: @MainActor (any ZAISecretStore, URL?) -> AgentUsageController
     private let zaiKey = ZAIKeyMirror()
     private(set) var controller: AgentUsageController?
@@ -57,14 +52,13 @@ final class AgentUsageSession {
     }
 
     func widget(_ widget: String, context: PrismContext) throws -> ExtensionWidgetContent {
-        guard let template = Self.widgetTemplates[widget] else {
+        guard widget == AgentUsage.WidgetID.usage else {
             throw PrismExtensionError(localized("Agent Usage has no widget “\(widget)”."))
         }
         let controller = prepare(context)
         controller.refreshIfNeeded()
-        return .quota(template, AgentUsagePresentation.quotaCard(
-            rows: controller.visibleRows, showsRemaining: controller.showsRemaining, now: Date(),
-            openCommandID: AgentUsage.CommandID.usage
+        return .gauges(AgentUsagePresentation.gauges(
+            rows: controller.visibleRows, showsRemaining: controller.showsRemaining
         ))
     }
 

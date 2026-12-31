@@ -108,10 +108,15 @@ Example: `extensions/caffeinate`, `templates/swift`.
 
 - `toggleCard`: an on/off card whose tap runs `toggleCommandID`
   (`extensions/caffeinate`).
-- `quotaRing`, `quotaNumber` (one item), `quotaRings`, `quotaNumbers`,
-  `quotaBars` (two): `ExtensionQuotaCard` of `ExtensionQuotaItem`s with
-  `ExtensionMeter(fraction:tone:resetsAt:)`, and `openCommandID` to open a
-  list on click (`extensions/agent-usage/Sources/AgentUsage/AgentUsageWidgetSnapshot.swift`).
+- `gauges`: one or more metered values. Send every item in order; the card
+  shows as many as fit and pages through the rest. Manifest `styles` lists the
+  looks the user can pick (`ring`, `number`, `bar`), `resetsAt` draws a live
+  countdown, and a `.command` action opens a list on click
+  (`extensions/agent-usage`, `AgentUsagePresentation.gauges`). Prefer it to
+  the older `quotaRing`, `quotaNumber`, `quotaRings`, `quotaNumbers`, and
+  `quotaBars`, which are one fixed look each.
+- To merge or rename widgets, list the old IDs in the new widget's `replaces`
+  with the `style` and `span` each had, so added ones stay in the strip.
 - A widget load must be fast and must not show made-up numbers; use
   `emptyText` when there is nothing real yet.
 - A widget that needs a template Prism lacks is a `kit-change`.

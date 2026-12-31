@@ -51,8 +51,13 @@ struct AgentUsageExtensionTests {
         #expect(manifest.commands.map(\.id) == ["usage"] && manifest.command(id: "usage")?.mode == .list)
         #expect(manifest.preferences.map(\.type) == [.orderedList, .bool, .secret])
         #expect(manifest.preferenceSections.map(\.title) == ["Agents", "Display", "Z.ai"])
-        #expect(Dictionary(uniqueKeysWithValues: manifest.widgets.map { ($0.id, $0.template) })
-            == AgentUsageSession.widgetTemplates)
+        let widget = try #require(manifest.widgets.first)
+        #expect(manifest.widgets.count == 1 && widget.id == "usage" && widget.template == .gauges)
+        #expect(widget.styles == [.ring, .number, .bar])
+        // Widgets added before 1.5.0 keep the look and width they had.
+        #expect(widget.replaces.map(\.id) == ["numbers", "rings", "bars", "singleNumber", "singleRing"])
+        #expect(widget.replaces.map(\.style) == [.number, .ring, .bar, .number, .ring])
+        #expect(widget.replaces.map(\.span) == [2, 2, 3, 1, 1])
     }
 
     @Test("opening the list fetches detected agents and tells Prism when the numbers land")
@@ -72,10 +77,10 @@ struct AgentUsageExtensionTests {
     func widgetChanges() async throws {
         let fixture = try await AgentUsageFixture()
         #expect(await fixture.prism.initializeResult.notifiesWidgetChanges == true)
-        _ = try await fixture.prism.widget("rings")
+        _ = try await fixture.prism.widget("usage")
         await fixture.settle()
-        guard case let .quota(_, card) = try await fixture.prism.widget("rings") else {
-            Issue.record("The rings widget is a quota card")
+        guard case let .gauges(card) = try await fixture.prism.widget("usage") else {
+            Issue.record("The AI Usage widget is a gauges card")
             return
         }
         #expect(await fixture.prism.changedWidgets.contains { $0 == nil })
@@ -194,17 +199,17 @@ struct AgentUsageExtensionTests {
         #expect(await fixture.codex.fetchCount() == 2)
     }
 
-    @Test("quota widgets show the visible agents in the requested template")
+    @Test("the widget shows the visible agents, and the ones it replaced are gone")
     func widgets() async throws {
         let fixture = try await AgentUsageFixture()
         _ = try await fixture.prism.list("usage")
         await fixture.settle()
-        guard case let .quota(template, card) = try await fixture.prism.widget("rings") else {
-            Issue.record("Agent Usage widgets are quota cards")
+        guard case let .gauges(card) = try await fixture.prism.widget("usage") else {
+            Issue.record("The AI Usage widget is a gauges card")
             return
         }
-        #expect(template == .quotaRings && card.items.map(\.id) == ["codex"] && card.openCommandID == "usage")
-        await #expect(throws: PrismTestHost.Failure.self) { try await fixture.prism.widget("missing") }
+        #expect(card.items.map(\.id) == ["codex"])
+        await #expect(throws: PrismTestHost.Failure.self) { try await fixture.prism.widget("rings") }
     }
 
     @Test("a restarted process shows the cached numbers at once and keeps the throttle")

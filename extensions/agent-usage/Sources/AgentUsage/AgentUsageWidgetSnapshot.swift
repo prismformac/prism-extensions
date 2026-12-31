@@ -1,12 +1,12 @@
 import Foundation
 
-/// The first two agents' quotas, resolved for the quota widget templates
-/// (`AgentUsagePresentation.quotaCard`). Testable without a window.
+/// The agents' quotas, resolved for the widget
+/// (`AgentUsagePresentation.gauges`). Testable without a window.
 struct AgentUsageWidgetSnapshot: Equatable, Sendable {
     struct Metric: Identifiable, Equatable, Sendable {
         let id: String
         let title: String
-        /// The provider's mark, drawn in the middle of the ring.
+        /// The provider's mark, which stands for its name inside a ring.
         let icon: AgentUsageProviderIcon
         /// 0...1 of what the card meters: the remaining share, or the used share
         /// when the Used/Left preference is off. `nil` when the agent reported no
@@ -16,8 +16,8 @@ struct AgentUsageWidgetSnapshot: Equatable, Sendable {
         let valueText: String
         /// 0...1 remaining, for the warning tint. `nil` alongside `fraction`.
         let remainingFraction: Double?
-        /// Compact countdown to the window's reset, when the agent reports one.
-        let resetText: String?
+        /// When the window resets, when the agent reports it.
+        let resetsAt: Date?
         /// Short failure state ("Sign In"), including failures with retained quota.
         let statusText: String?
 
@@ -27,16 +27,10 @@ struct AgentUsageWidgetSnapshot: Equatable, Sendable {
 
     let metrics: [Metric]
 
-    init(metrics: [Metric] = []) {
-        self.metrics = Array(metrics.prefix(2))
-    }
-
-    static let empty = AgentUsageWidgetSnapshot()
-
     /// Maps rows onto card metrics. An agent the user enabled keeps its name even
     /// with no numbers to show, so a card never silently drops it.
-    static func make(rows: [AgentUsageRow], showsRemaining: Bool, now: Date) -> Self {
-        AgentUsageWidgetSnapshot(metrics: rows.prefix(2).map { row in
+    static func make(rows: [AgentUsageRow], showsRemaining: Bool) -> Self {
+        AgentUsageWidgetSnapshot(metrics: rows.map { row in
             guard let metric = row.report?.primaryMetric,
                   case let .progress(used, limit, _, resetsAt, _) = metric.value else {
                 return Metric(
@@ -46,7 +40,7 @@ struct AgentUsageWidgetSnapshot: Equatable, Sendable {
                     fraction: nil,
                     valueText: "—",
                     remainingFraction: nil,
-                    resetText: nil,
+                    resetsAt: nil,
                     statusText: row.failure?.shortStatusText
                 )
             }
@@ -60,7 +54,7 @@ struct AgentUsageWidgetSnapshot: Equatable, Sendable {
                 valueText: AgentUsageFormat.meterPercent(
                     used: used, limit: limit, showsRemaining: showsRemaining),
                 remainingFraction: AgentUsageFormat.remainingFraction(used: used, limit: limit),
-                resetText: resetsAt.map { AgentUsageFormat.resetCountdownText(resetsAt: $0, now: now) },
+                resetsAt: resetsAt,
                 statusText: row.failure?.shortStatusText
             )
         })

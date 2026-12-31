@@ -1849,7 +1849,7 @@
         }
       }
     },
-    "Not Configured" : {
+    "Not Set Up" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -2021,6 +2021,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "離線"
+          }
+        }
+      }
+    },
+    "Open Agent Usage" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エージェント使用量を開く"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 Agent 用量"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開 Agent 用量"
           }
         }
       }
