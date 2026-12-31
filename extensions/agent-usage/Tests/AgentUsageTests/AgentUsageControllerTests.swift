@@ -370,13 +370,13 @@ struct AgentUsageControllerTests {
         controller.move(.amp, onto: .codex)
         #expect(controller.rows.map(\.id) == [.amp, .codex, .grok])
         #expect(AgentUsageWidgetSnapshot.make(
-            rows: controller.visibleRows, showsRemaining: true, now: Date()
-        ).metrics.map(\.id) == ["amp", "codex"])
+            rows: controller.visibleRows, showsRemaining: true
+        ).metrics.map(\.id) == ["amp", "codex", "grok"])
 
         controller.setEnabled(false, for: .amp)
         #expect(controller.visibleRows.map(\.id) == [.codex, .grok])
         #expect(AgentUsageWidgetSnapshot.make(
-            rows: controller.visibleRows, showsRemaining: true, now: Date()
+            rows: controller.visibleRows, showsRemaining: true
         ).metrics.map(\.id) == ["codex", "grok"])
     }
 

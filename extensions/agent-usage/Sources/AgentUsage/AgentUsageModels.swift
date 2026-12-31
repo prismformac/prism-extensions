@@ -193,7 +193,7 @@ enum AgentUsageFailure: Error, Equatable, Codable, Sendable {
     /// sentence: the Agent Usage list row and the AI usage widgets.
     var shortStatusText: String {
         switch self {
-        case .notConfigured: localized("Not Configured")
+        case .notConfigured: localized("Not Set Up")
         case .authExpired: localized("Sign In")
         case .network: localized("Offline")
         case .invalidResponse: localized("Error")

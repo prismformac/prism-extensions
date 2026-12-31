@@ -132,28 +132,33 @@ enum AgentUsagePresentation {
 
     // MARK: - Widgets
 
-    static func quotaCard(
-        rows: [AgentUsageRow], showsRemaining: Bool, now: Date, openCommandID: String
-    ) -> ExtensionQuotaCard {
-        let snapshot = AgentUsageWidgetSnapshot.make(rows: rows, showsRemaining: showsRemaining, now: now)
-        return ExtensionQuotaCard(
+    /// Every enabled agent, in the user's order: each card shows as many as fit
+    /// and pages through the rest, in the style the user chose for it.
+    static func gauges(rows: [AgentUsageRow], showsRemaining: Bool) -> ExtensionGaugesCard {
+        let snapshot = AgentUsageWidgetSnapshot.make(rows: rows, showsRemaining: showsRemaining)
+        return ExtensionGaugesCard(
             items: snapshot.metrics.map { metric in
-                ExtensionQuotaItem(
+                ExtensionGaugesCard.Item(
                     id: metric.id,
                     title: metric.title,
+                    // A failure keeps the last number beside its status. Without
+                    // one, Prism counts down to the reset here.
+                    subtitle: metric.statusText != nil && metric.fraction != nil
+                        ? localized("Last \(metric.valueText)") : nil,
+                    fraction: metric.fraction,
+                    value: metric.displayText,
                     icon: metric.icon.extensionIcon,
-                    meter: metric.fraction.map { fraction in
-                        ExtensionMeter(fraction: fraction, tone: tone(remaining: metric.remainingFraction ?? 1))
-                    },
-                    value: metric.valueText,
-                    // A failure keeps the last number under its status.
-                    caption: metric.statusText == nil ? metric.resetText
-                        : (metric.fraction == nil ? nil : localized("Last \(metric.valueText)")),
-                    status: metric.statusText
+                    tint: metric.fraction == nil ? "gray" : nil,
+                    tone: metric.remainingFraction.map(tone(remaining:)),
+                    resetsAt: metric.statusText == nil ? metric.resetsAt : nil,
+                    isStale: metric.statusText != nil
                 )
             },
-            emptyText: localized("No agents enabled"),
-            openCommandID: openCommandID
+            emptyState: ExtensionWidgetEmptyState(title: localized("No agents enabled"), subtitle: ""),
+            actions: [ExtensionAction(
+                id: AgentUsage.ActionID.open, title: localized("Open Agent Usage"),
+                kind: .command(id: AgentUsage.CommandID.usage)
+            )]
         )
     }
 }

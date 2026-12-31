@@ -6,7 +6,8 @@ Codex, Claude, Grok, Amp, Antigravity, Devin, and Z.ai.
 - **Agent Usage** lists each agent with its primary quota as a ring and the
   time until it resets. The detail shows every window, per-model limits, and
   credits. Return refreshes; ⌘⇧C copies a plain-text summary.
-- **Widgets** show the first one or two agents as numbers, rings, or bars.
+- **The AI Usage widget** shows your agents as rings, numbers, or bars, in the
+  order you set. It shows as many as fit its width and pages through the rest.
 - **Settings**: choose and order the agents (those already signed in on this
   Mac are on by default and marked Configured), switch between remaining and
   used quota, and optionally paste a Z.ai API key.
@@ -33,7 +34,7 @@ Capabilities: `network`, `readHomeFiles`, `keychainRead` (Claude Code's login),
 ## Development
 
 ```sh
-swift test                      # 225 tests, stub providers, no network
+swift test                      # 240 tests, stub providers, no network
 bash ../../tools/check.sh .     # build, test, lint, smoke
 ```
 

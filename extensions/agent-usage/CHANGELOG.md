@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.0
+
+- One AI Usage widget replaces the five separate ones. Right-click it to
+  choose rings, numbers, or bars, and to change its width. Widgets you
+  already added keep their look and place.
+- The widget shows every agent you turned on, in your order: scroll to see
+  the ones that do not fit.
+- The time until a reset counts down while the widget is on screen.
+
 ## 1.4.0
 
 - In Japanese, everything is in Japanese: the command, settings, the list,

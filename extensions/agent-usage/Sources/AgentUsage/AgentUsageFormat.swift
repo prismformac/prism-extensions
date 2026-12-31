@@ -25,15 +25,6 @@ enum AgentUsageFormat {
         return percentText(showsRemaining ? min(max(100 - value, 0), 100) : value)
     }
 
-    /// Countdown to a window reset. A window whose reset time has already
-    /// passed (a stale refresh, a clock skew) reads "Due" rather than a
-    /// one-minute remainder.
-    static func resetCountdownText(resetsAt: Date, now: Date) -> String {
-        let interval = resetsAt.timeIntervalSince(now)
-        guard interval > 60 else { return localized("Due") }
-        return durationText(interval)
-    }
-
     /// "Oct 4 10:01 AM (18d 9h)" — an absolute date with its countdown, the way
     /// the detail pane lists expiring reset credits.
     static func dateText(_ date: Date, now: Date) -> String {
