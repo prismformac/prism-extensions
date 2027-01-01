@@ -295,7 +295,7 @@
             "name" : "エージェント使用量",
             "preferences" : {
               "agents" : {
-                "caption" : "ドラッグして並べ替えます。ウィジェットには、オンになっている最初の1つまたは2つのエージェントが表示されます。「設定済み」は、そのエージェントのログイン情報またはキーがすでにこのMacにあることを示します。それ以外のエージェントは、それぞれのCLIでサインインしてください。",
+                "caption" : "ドラッグして並べ替えます。ウィジェットには、オンになっているエージェントがこの順に、一度に収まる数だけ表示されます。「設定済み」は、そのエージェントのログイン情報またはキーがすでにこのMacにあることを示します。それ以外のエージェントは、それぞれのCLIでサインインしてください。",
                 "title" : "表示するエージェント"
               },
               "showsRemaining" : {
@@ -313,25 +313,9 @@
               "Z.ai" : "Z.ai"
             },
             "widgets" : {
-              "bars" : {
-                "subtitle" : "2つのエージェントの利用枠をラベル付きのバーで表示",
-                "title" : "AI使用量（バー）"
-              },
-              "numbers" : {
-                "subtitle" : "2つのエージェントの利用枠を数値で表示",
-                "title" : "AI使用量（数値×2）"
-              },
-              "rings" : {
-                "subtitle" : "2つのエージェントの利用枠をリングで表示",
-                "title" : "AI使用量（リング×2）"
-              },
-              "singleNumber" : {
-                "subtitle" : "最初のエージェントの利用枠",
-                "title" : "AI使用量（数値）"
-              },
-              "singleRing" : {
-                "subtitle" : "最初のエージェントの利用枠をリングで表示",
-                "title" : "AI使用量（リング）"
+              "usage" : {
+                "subtitle" : "設定した順にエージェントの利用枠を表示",
+                "title" : "AI使用量"
               }
             }
           },
@@ -354,7 +338,7 @@
             "name" : "Agent 用量",
             "preferences" : {
               "agents" : {
-                "caption" : "拖移以重新排序。小组件显示第一个已启用的 Agent，或前两个。已配置的 Agent 在这台 Mac 上已有登录信息或密钥；其他 Agent 需通过各自的 CLI 登录。",
+                "caption" : "拖移以重新排序。小组件按这个顺序显示已启用的 Agent，一次显示放得下的几个。已配置的 Agent 在这台 Mac 上已有登录信息或密钥；其他 Agent 需通过各自的 CLI 登录。",
                 "title" : "显示的 Agent"
               },
               "showsRemaining" : {
@@ -372,25 +356,9 @@
               "Z.ai" : "Z.ai"
             },
             "widgets" : {
-              "bars" : {
-                "subtitle" : "以带标签的条形显示两个 Agent 的额度",
-                "title" : "AI 用量条"
-              },
-              "numbers" : {
-                "subtitle" : "以数字显示两个 Agent 的额度",
-                "title" : "AI 用量数字"
-              },
-              "rings" : {
-                "subtitle" : "以圆环显示两个 Agent 的额度",
-                "title" : "AI 用量圆环"
-              },
-              "singleNumber" : {
-                "subtitle" : "第一个 Agent 的额度",
-                "title" : "单个 AI 用量数字"
-              },
-              "singleRing" : {
-                "subtitle" : "以圆环显示第一个 Agent 的额度",
-                "title" : "单个 AI 用量圆环"
+              "usage" : {
+                "subtitle" : "按你设定的顺序显示各个 Agent 的额度",
+                "title" : "AI 用量"
               }
             }
           },
@@ -413,7 +381,7 @@
             "name" : "Agent 用量",
             "preferences" : {
               "agents" : {
-                "caption" : "拖移以重新排序。小工具顯示第一個已啟用的 Agent，或前兩個。已設定的 Agent 在這台 Mac 上已有登入資訊或金鑰；其他 Agent 需透過各自的 CLI 登入。",
+                "caption" : "拖移以重新排序。小工具會依照這個順序顯示已啟用的 Agent，一次顯示放得下的幾個。已設定的 Agent 在這台 Mac 上已有登入資訊或金鑰；其他 Agent 需透過各自的 CLI 登入。",
                 "title" : "顯示的 Agent"
               },
               "showsRemaining" : {
@@ -431,33 +399,18 @@
               "Z.ai" : "Z.ai"
             },
             "widgets" : {
-              "bars" : {
-                "subtitle" : "以加上標籤的長條顯示兩個 Agent 的額度",
-                "title" : "AI 用量長條"
-              },
-              "numbers" : {
-                "subtitle" : "以數字顯示兩個 Agent 的額度",
-                "title" : "AI 用量數字"
-              },
-              "rings" : {
-                "subtitle" : "以圓環顯示兩個 Agent 的額度",
-                "title" : "AI 用量圓環"
-              },
-              "singleNumber" : {
-                "subtitle" : "第一個 Agent 的額度",
-                "title" : "單個 AI 用量數字"
-              },
-              "singleRing" : {
-                "subtitle" : "以圓環顯示第一個 Agent 的額度",
-                "title" : "單個 AI 用量圓環"
+              "usage" : {
+                "subtitle" : "依照你設定的順序顯示各個 Agent 的額度",
+                "title" : "AI 用量"
               }
             }
           }
         },
+        "minPrism" : "1.0.1",
         "name" : "Agent Usage",
         "preferences" : [
           {
-            "caption" : "Drag to reorder. Widgets show the first enabled agent or the first two. Configured means a login or key for that agent is already on this Mac; the others sign in through their own CLI.",
+            "caption" : "Drag to reorder. Widgets show the enabled agents in this order, as many as fit at a time. Configured means a login or key for that agent is already on this Mac; the others sign in through their own CLI.",
             "id" : "agents",
             "section" : "Agents",
             "title" : "Shown Agents",
@@ -483,47 +436,56 @@
         "tasks" : [
 
         ],
-        "version" : "1.4.0",
+        "version" : "1.5.0",
         "widgets" : [
           {
-            "id" : "numbers",
-            "subtitle" : "Two agents' quotas as figures",
-            "template" : "quotaNumbers",
-            "title" : "AI Usage Numbers"
-          },
-          {
-            "id" : "rings",
-            "subtitle" : "Two agents' quotas as rings",
-            "template" : "quotaRings",
-            "title" : "AI Usage Rings"
-          },
-          {
-            "id" : "bars",
-            "subtitle" : "Two agents' quotas as labelled bars",
-            "template" : "quotaBars",
-            "title" : "AI Usage Bars"
-          },
-          {
-            "id" : "singleNumber",
-            "subtitle" : "The first agent's quota",
-            "template" : "quotaNumber",
-            "title" : "AI Usage Number"
-          },
-          {
-            "id" : "singleRing",
-            "subtitle" : "The first agent's quota as a ring",
-            "template" : "quotaRing",
-            "title" : "AI Usage Ring"
+            "defaultSpan" : 2,
+            "id" : "usage",
+            "replaces" : [
+              {
+                "id" : "numbers",
+                "span" : 2,
+                "style" : "number"
+              },
+              {
+                "id" : "rings",
+                "span" : 2,
+                "style" : "ring"
+              },
+              {
+                "id" : "bars",
+                "span" : 3,
+                "style" : "bar"
+              },
+              {
+                "id" : "singleNumber",
+                "span" : 1,
+                "style" : "number"
+              },
+              {
+                "id" : "singleRing",
+                "span" : 1,
+                "style" : "ring"
+              }
+            ],
+            "styles" : [
+              "ring",
+              "number",
+              "bar"
+            ],
+            "subtitle" : "Your agents' quotas, in the order you set",
+            "template" : "gauges",
+            "title" : "AI Usage"
           }
         ]
       },
       "package" : {
-        "sha256" : "5bf55d8782b8722cd60a6c6f87b9588b8d14cf3d7ae177b9f2e353887ffa3dfd",
-        "size" : 2473731,
-        "url" : "https://github.com/prismformac/prism-extensions/releases/download/prism.agent-usage%401.4.0/prism.agent-usage-1.4.0.prismextension"
+        "sha256" : "f69ab15c360f191e1ccb87a0a4b6aed2ef9d5854b2d37e1c589761bbb1ca813c",
+        "size" : 2496227,
+        "url" : "https://github.com/prismformac/prism-extensions/releases/download/prism.agent-usage%401.5.0/prism.agent-usage-1.5.0.prismextension"
       },
-      "publishedAt" : 1798701790,
-      "releaseNotes" : "- In Japanese, everything is in Japanese: the command, settings, the list,\n  messages, and the widgets. Japanese words such as 利用枠 find it in search.",
+      "publishedAt" : 1798773720,
+      "releaseNotes" : "- One AI Usage widget replaces the five separate ones. Right-click it to\n  choose rings, numbers, or bars, and to change its width. Widgets you\n  already added keep their look and place.\n- The widget shows every agent you turned on, in your order: scroll to see\n  the ones that do not fit.\n- The time until a reset counts down while the widget is on screen.",
       "sourceURL" : "https://github.com/prismformac/prism-extensions/tree/main/extensions/agent-usage"
     },
     {
@@ -3911,7 +3873,7 @@
     }
   ],
   "format" : 1,
-  "generatedAt" : 1798702711,
+  "generatedAt" : 1798773720,
   "revoked" : [
 
   ]
